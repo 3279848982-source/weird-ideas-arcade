@@ -118,6 +118,27 @@
 
   /* ---------- Hand-drawn SVG Illustrations for Playable Cards ---------- */
   function getCardIllustration(kind) {
+    if (kind === 'siddhartha') {
+      return `<svg width="210" height="126" viewBox="0 0 210 126" aria-hidden="true">
+        <!-- Narrow road & cracked right guardrail -->
+        <rect x="64" y="12" width="82" height="102" fill="#FFFDF9"/>
+        <line x1="64" y1="12" x2="64" y2="114" stroke="#1E1D1B" stroke-width="2.6"/>
+        <line x1="105" y1="16" x2="105" y2="110" stroke="#DFDAD0" stroke-width="2" stroke-dasharray="6 6"/>
+        <line x1="146" y1="12" x2="146" y2="56" stroke="#1E1D1B" stroke-width="2.6"/>
+        <line x1="146" y1="92" x2="146" y2="114" stroke="#1E1D1B" stroke-width="2.6"/>
+        <!-- Label gate ahead -->
+        <rect x="70" y="24" width="68" height="22" rx="5" fill="#FFF1B8" stroke="#1E1D1B" stroke-width="2.2"/>
+        <text x="104" y="39" text-anchor="middle" font-size="10" font-weight="900" fill="#1E1D1B">🏷️ 标准标签</text>
+        <!-- Little runner sneaking out sideways on hover! -->
+        <g class="illo-sid-runner">
+          <circle cx="122" cy="76" r="13" fill="#FFFDF9" stroke="#1E1D1B" stroke-width="2.6"/>
+          <circle cx="118" cy="75" r="1.8" fill="#1E1D1B"/><circle cx="126" cy="75" r="1.8" fill="#1E1D1B"/>
+          <path d="M119 81 Q122 84 126 81" stroke="#1E1D1B" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- River ripple on right meadow -->
+        <path d="M164 46 Q178 42 190 46 M168 62 Q182 58 194 62" stroke="#38BDF8" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      </svg>`;
+    }
     if (kind === 'tarot') {
       return `<svg width="210" height="126" viewBox="0 0 210 126" aria-hidden="true">
         <!-- Left & right fanned cards -->

@@ -6,6 +6,21 @@
    ========================================================================== */
 window.ARCADE_IDEAS = [
   {
+    id: 'siddhartha',
+    num: '06',
+    path: 'ideas/siddhartha/index.html',
+    accent: '#E2F2E8',
+    tag: '🌿 哲思跑酷',
+    tagEn: '🌿 Label Runner',
+    title: '悉达多',
+    titleEn: 'Siddhartha',
+    desc: '在他人眼光里选标签往前跑，一旦后面不符合已贴的标签就会被拦在下一关门外……但听说往左或往右滑有个通关 Bug？',
+    descEn: 'Pick societal labels to pass gates—mismatch your persona and the next gate locks you out. Unless you glitch off the track...',
+    duration: '双结局 · 藏着Bug',
+    durationEn: '2 Endings · Secret',
+    illustration: 'siddhartha'
+  },
+  {
     id: 'tarot-draw',
     num: '05',
     path: 'ideas/tarot-draw/index.html',

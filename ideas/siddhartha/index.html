@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>#06 悉达多 · Siddhartha</title>
+  <style>
+    :root {
+      --paper: #FAF8F3;
+      --card: #FFFDF9;
+      --ink: #1E1D1B;
+      --ink-soft: #6B665E;
+      --butter: #FFF1B8;
+      --blush: #FFDAD3;
+      --mint: #DDF2E3;
+      --river: #CFE8F3;
+      --pill: 255px 20px 225px 20px / 20px 225px 20px 255px;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      background-image: radial-gradient(#E3DDD1 1.1px, transparent 1.1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    button { font-family: inherit; color: inherit; }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 66px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .status-box {
+      width: 100%;
+      max-width: 620px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 18px 22px 18px 20px;
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .status-title {
+      margin: 0 0 3px;
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .status-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-soft);
+      min-height: 19px;
+      line-height: 1.5;
+    }
+
+    .stage-card {
+      width: 100%;
+      max-width: 620px;
+      background: var(--card);
+      border: 2.4px solid var(--ink);
+      border-radius: 24px 28px 22px 26px;
+      box-shadow: 5px 5px 0 var(--ink);
+      overflow: hidden;
+      position: relative;
+      touch-action: none;
+    }
+    #runner-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none;
+      cursor: grab;
+    }
+    #runner-canvas:active {
+      cursor: grabbing;
+    }
+
+    .controls-dock {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 2.2px solid var(--ink);
+      border-radius: var(--pill);
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 10px 22px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.14s ease;
+    }
+    .ctrl-btn:hover {
+      background: var(--butter);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .ctrl-btn:active {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+    .ctrl-btn.mint {
+      background: var(--mint);
+    }
+
+    .ending-card {
+      width: 100%;
+      max-width: 620px;
+      background: var(--card);
+      border: 2.4px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 4.5px 4.5px 0 var(--ink);
+      padding: 18px 20px;
+      margin-top: 16px;
+      display: none;
+      text-align: center;
+      animation: fadeUp 0.3s ease;
+    }
+    .ending-card.show {
+      display: block;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ending-badge {
+      display: inline-block;
+      padding: 2px 11px;
+      border: 1.6px solid var(--ink);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .ending-quote {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--ink-soft);
+      margin: 8px auto 14px;
+      max-width: 500px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="status-box">
+      <h1 class="status-title" id="status-title">《悉达多》· 标准人生单行道</h1>
+      <p class="status-sub" id="status-sub">左右滑动（或点下方按钮 / 方向键）穿过标签门往前跑。注意：一旦贴上标签，后面不符合人设就过不了关……</p>
+    </div>
+
+    <div class="stage-card">
+      <canvas id="runner-canvas" width="620" height="440"></canvas>
+    </div>
+
+    <div class="controls-dock" id="controls-dock">
+      <button type="button" class="ctrl-btn" id="btn-left">← 向左滑</button>
+      <button type="button" class="ctrl-btn" id="btn-right">向右滑 →</button>
+    </div>
+
+    <div class="ending-card" id="ending-card">
+      <span class="ending-badge" id="ending-badge"></span>
+      <h2 style="margin:0 0 6px;font-size:21px;" id="ending-heading"></h2>
+      <p class="ending-quote" id="ending-quote"></p>
+      <button type="button" class="ctrl-btn mint" id="btn-replay">↻ 再走一遭</button>
+    </div>
+  </div>
+
+  <script src="../../assets/shared-kit.js"></script>
+  <script>
+    (function () {
+      const canvas = document.getElementById('runner-canvas');
+      const ctx = canvas.getContext('2d');
+
+      // Track geometry
+      const TRACK_L = 160;
+      const TRACK_R = 460;
+      const TRACK_MID = 310;
+      const LANE_X = { '-1': 235, '0': 310, '1': 385 };
+      const PLAYER_Y = 344;
+
+      const STAGES = [
+        {
+          stageNum: 1,
+          context: '第一阶段：亲戚与大人的眼光',
+          whisperL: '「这孩子真乖！」',
+          whisperR: '「这孩子有主见！」',
+          left: { tag: '乖巧懂事', req: null, color: '#FFF1B8' },
+          right: { tag: '特立独行', req: null, color: '#FFDAD3' }
+        },
+        {
+          stageNum: 2,
+          context: '第二阶段：同龄人的评价表',
+          whisperL: '「要合群才讨喜呀」',
+          whisperR: '「别随大流，要有锋芒」',
+          left: { tag: '合群讨喜', req: '乖巧懂事', color: '#FFF1B8' },
+          right: { tag: '锋芒毕露', req: '特立独行', color: '#FFDAD3' }
+        },
+        {
+          stageNum: 3,
+          context: '第三阶段：社会时钟的质检门',
+          whisperL: '「人设不能崩，要稳当」',
+          whisperR: '「既然选了这条路就得狂飙」',
+          left: { tag: '安稳体面', req: '合群讨喜', color: '#FFF1B8' },
+          right: { tag: '孤勇野心', req: '锋芒毕露', color: '#FFDAD3' }
+        },
+        {
+          stageNum: 4,
+          context: '第四阶段：终极合格模具',
+          whisperL: '「千万别出错，保持住」',
+          whisperR: '「永远不许露出软弱」',
+          left: { tag: '满分老实人', req: '安稳体面', color: '#FFF1B8' },
+          right: { tag: '满分酷家伙', req: '孤勇野心', color: '#FFDAD3' }
+        }
+      ];
+
+      let state = 'running'; // 'running' | 'blocked' | 'conformity_end' | 'siddhartha_end'
+      let lane = -1; // -1 (left lane) or +1 (right lane)
+      let playerX = LANE_X['-1'];
+      let targetX = LANE_X['-1'];
+
+      let stageIdx = 0;
+      let gateY = -90;
+      let roadScroll = 0;
+      let tags = []; // collected tags [{text, color, dx, dy, rot}]
+      let floatingTags = []; // shed tags drifting away in True Ending
+      let blockShake = 0;
+      let blockReason = '';
+
+      // Sideways "Bug" tracking:
+      // Works BOTH for 3 consecutive lefts (← ← ←), 3 consecutive rights (→ → →),
+      // OR 3 rapid left-right shakes!
+      let sameDir = 0;
+      let sameDirCount = 0;
+      let edgeCrackSide = 0; // -1 or +1 when fence starts cracking
+      let edgeCrackLevel = 0; // 0, 1, 2, 3
+      let recentSwipes = []; // timestamps + dirs for rapid left-right wiggle detection
+      let tick = 0;
+
+      function setNarrator(title, sub) {
+        if (title) document.getElementById('status-title').textContent = title;
+        if (sub) document.getElementById('status-sub').textContent = sub;
+      }
+
+      function resetGame() {
+        state = 'running';
+        lane = -1;
+        playerX = LANE_X['-1'];
+        targetX = LANE_X['-1'];
+        stageIdx = 0;
+        gateY = -40;
+        roadScroll = 0;
+        tags = [];
+        floatingTags = [];
+        blockShake = 0;
+        blockReason = '';
+        sameDir = 0;
+        sameDirCount = 0;
+        edgeCrackSide = 0;
+        edgeCrackLevel = 0;
+        recentSwipes = [];
+
+        document.getElementById('ending-card').classList.remove('show');
+        document.getElementById('controls-dock').style.display = 'flex';
+        setNarrator(
+          '《悉达多》· 标准人生单行道',
+          '左右滑动选择标签门往前跑。注意：一旦贴上标签，后面不符合人设就过不了下一关……'
+        );
+      }
+
+      /* Handle a Left (-1) or Right (+1) swipe/step */
+      function moveSide(dir) {
+        if (state === 'conformity_end' || state === 'siddhartha_end') return;
+
+        const now = performance.now();
+        recentSwipes.push({ dir, t: now });
+        recentSwipes = recentSwipes.filter((s) => now - s.t < 4500);
+
+        // Count consecutive same-direction swipes
+        if (dir === sameDir) {
+          sameDirCount++;
+        } else {
+          sameDir = dir;
+          sameDirCount = 1;
+        }
+
+        // Check rapid alternating left-right shakes (e.g. L-R-L-R-L = back-and-forth shakes in 4.5s)
+        let altCount = 1;
+        for (let i = 1; i < recentSwipes.length; i++) {
+          if (recentSwipes[i].dir !== recentSwipes[i - 1].dir) altCount++;
+        }
+
+        // Trigger the hidden "Siddhartha" Bug if 3 consecutive swipes in one direction OR 5+ alternating swipes!
+        if (sameDirCount >= 3 || altCount >= 5) {
+          triggerSiddharthaBreakout(dir);
+          return;
+        }
+
+        // If 2nd push toward outer fence, visibly crack the guardrail!
+        if (sameDirCount === 2 && lane === dir) {
+          edgeCrackSide = dir;
+          edgeCrackLevel = 2;
+          targetX = dir < 0 ? TRACK_L - 12 : TRACK_R + 12;
+          WeirdKit.sfx.snip();
+          setNarrator(
+            '⚠️ 跑道边缘松动了 (2/3)…',
+            '旁观者惊呼：「喂！那边没有路标也没有标签门，再往外滑就要掉出跑道啦！」'
+          );
+          return;
+        }
+
+        // Normal lane switch between Left (-1) and Right (+1)
+        edgeCrackLevel = 0;
+        lane = dir;
+        targetX = LANE_X[String(lane)];
+        WeirdKit.sfx.tok(dir < 0 ? 0.95 : 1.12);
+
+        // If player was blocked at the wrong gate and switched back to the other lane, let them try passing!
+        if (state === 'blocked') {
+          const st = STAGES[stageIdx];
+          const chosen = lane < 0 ? st.left : st.right;
+          if (!chosen.req || tags.some((t) => t.text === chosen.req)) {
+            state = 'running';
+            blockReason = '';
+            setNarrator(
+              `《悉达多》· ${st.context}`,
+              `乖乖换回了符合「${chosen.req}」人设的通道，栏杆抬起来了……`
+            );
+          }
+        }
+      }
+
+      function triggerSiddharthaBreakout(exitDir) {
+        state = 'siddhartha_end';
+        edgeCrackSide = exitDir;
+        edgeCrackLevel = 3;
+        targetX = exitDir < 0 ? 96 : 524;
+
+        // Peel all heavy tags off the player so they float away in the wind!
+        floatingTags = tags.map((t, i) => ({
+          text: t.text,
+          color: t.color,
+          x: playerX,
+          y: PLAYER_Y - 18 - i * 14,
+          vx: -exitDir * (1.2 + Math.random() * 1.5),
+          vy: -1.6 - Math.random() * 1.2,
+          rot: 0,
+          vrot: (Math.random() - 0.5) * 0.08,
+          alpha: 1
+        }));
+        tags = [];
+
+        WeirdKit.sfx.win();
+        document.getElementById('controls-dock').style.display = 'none';
+
+        setNarrator(
+          '🌿 越界 Bug 已触发 · 跑道消失了',
+          '原来左右两边根本没有墙。所有的眼光、评价和标签门都被甩在身后了。'
+        );
+
+        const card = document.getElementById('ending-card');
+        const badge = document.getElementById('ending-badge');
+        badge.style.background = '#DDF2E3';
+        badge.textContent = '✨ 隐藏真结局 · TRUE ENDING';
+        document.getElementById('ending-heading').textContent = '《悉达多 · 河边与旷野》';
+        document.getElementById('ending-quote').innerHTML =
+          '「我不再将自己与他人的尺子比较，也不再把任何标签贴在身上。」<br/>那条不合人设就过不了下一关的单行道，其实往左走三步是草地，往右走三步是河水——不沿着前面跑，本来就可以通关。';
+        card.classList.add('show');
+      }
+
+      function triggerConformityEnding() {
+        state = 'conformity_end';
+        WeirdKit.sfx.trash();
+        document.getElementById('controls-dock').style.display = 'none';
+
+        setNarrator(
+          '🏁 抵达规定终点 · 满身标签的合格大人',
+          '你没有一步踏错，严丝合缝地顺着第一个标签走完了全程。'
+        );
+
+        const card = document.getElementById('ending-card');
+        const badge = document.getElementById('ending-badge');
+        badge.style.background = '#FFF1B8';
+        badge.textContent = '🏷️ 常规结局 01 · NORMAL ENDING';
+        document.getElementById('ending-heading').textContent = '《严丝合缝的标本》';
+        document.getElementById('ending-quote').innerHTML =
+          `你身上整整齐齐贴着 <strong>${tags.map((t) => '【' + t.text + '】').join(' ')}</strong>，顺利通过了所有人的审视，只是标签太沉，已经快看不见原本的脸了。<br/><span style="color:#B45309;font-weight:700;">（悄悄话：听说这游戏有个 Bug —— 下次别顺着前面跑，连续往左或往右滑三次试试？）</span>`;
+        card.classList.add('show');
+      }
+
+      /* ---------- Update Loop ---------- */
+      function update() {
+        tick++;
+        playerX += (targetX - playerX) * 0.22;
+        if (blockShake > 0) blockShake--;
+
+        if (state === 'running') {
+          // Slightly slower as more heavy tags are slapped on you
+          const speed = Math.max(1.85, 2.75 - tags.length * 0.2);
+          roadScroll = (roadScroll + speed) % 44;
+          gateY += speed;
+
+          // Check Gate Collision at PLAYER_Y - 26
+          if (gateY >= PLAYER_Y - 38 && gateY <= PLAYER_Y - 10) {
+            const st = STAGES[stageIdx];
+            const chosen = lane < 0 ? st.left : st.right;
+            const matchesReq = !chosen.req || tags.some((t) => t.text === chosen.req);
+
+            if (!matchesReq) {
+              // BLOCKED! Cannot advance to next stage because tags don't match!
+              state = 'blocked';
+              gateY = PLAYER_Y - 40;
+              blockShake = 18;
+              blockReason = `不符合标签！本门要求【${chosen.req}】，无法进入下一关`;
+              WeirdKit.sfx.sigh();
+              setNarrator(
+                '🚫 人设不符，禁止进入下一关！',
+                `你身上贴的是「${tags[tags.length - 1].text}」，但这扇门只放「${chosen.req}」过去！换回另一边合群，或者……往跑道外滑？`
+              );
+            } else {
+              // Pass through gate & slap new tag onto character!
+              tags.push({
+                text: chosen.tag,
+                color: chosen.color,
+                ox: (tags.length % 2 === 0 ? -1 : 1) * (12 + tags.length * 4),
+                oy: -24 - tags.length * 13,
+                rot: ((tags.length % 2 === 0 ? -1 : 1) * 0.11)
+              });
+              WeirdKit.sfx.pop(0.95 + tags.length * 0.08);
+              stageIdx++;
+
+              if (stageIdx >= STAGES.length) {
+                triggerConformityEnding();
+              } else {
+                gateY = -85;
+                const nextSt = STAGES[stageIdx];
+                setNarrator(
+                  `《悉达多》· ${nextSt.context}`,
+                  `身上已贴 ${tags.length} 张标签：${tags.map((t) => '【' + t.text + '】').join('')}。后面的门开始检查人设了……`
+                );
+              }
+            }
+          }
+        }
+
+        // Floating shed tags in True Ending
+        floatingTags.forEach((ft) => {
+          ft.x += ft.vx;
+          ft.y += ft.vy;
+          ft.rot += ft.vrot;
+          ft.alpha = Math.max(0, ft.alpha - 0.008);
+        });
+        floatingTags = floatingTags.filter((ft) => ft.alpha > 0.02);
+      }
+
+      /* ---------- Hand-Drawn Canvas Renderer ---------- */
+      function drawWatchingEye(x, y, text, alignRight) {
+        ctx.save();
+        // Eye shape
+        ctx.fillStyle = '#FFFDF9';
+        ctx.strokeStyle = '#1E1D1B';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 16, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Pupil staring at player!
+        const ang = Math.atan2(PLAYER_Y - y, playerX - x);
+        ctx.fillStyle = '#1E1D1B';
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(ang) * 4.5, y + Math.sin(ang) * 2.5, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Whisper text
+        if (text) {
+          ctx.font = '700 11px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillStyle = '#78716C';
+          ctx.textAlign = alignRight ? 'right' : 'left';
+          ctx.fillText(text, alignRight ? x + 16 : x - 16, y + 26);
+        }
+        ctx.restore();
+      }
+
+      function drawGate(st, y) {
+        const halfW = (TRACK_R - TRACK_L) / 2;
+        const shakeX = blockShake > 0 ? Math.sin(blockShake * 1.6) * 5 : 0;
+
+        [
+          { side: -1, x: TRACK_L, w: halfW, data: st.left },
+          { side: 1, x: TRACK_MID, w: halfW, data: st.right }
+        ].forEach((g) => {
+          const locked = g.data.req && !tags.some((t) => t.text === g.data.req);
+          ctx.save();
+          ctx.translate(g.side === lane ? shakeX : 0, 0);
+
+          // Gate pillar & arch banner
+          ctx.fillStyle = locked ? '#F3EFEA' : g.data.color;
+          ctx.strokeStyle = '#1E1D1B';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.roundRect(g.x + 8, y, g.w - 16, 54, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          // Tag label on gate
+          ctx.fillStyle = locked ? '#78716C' : '#1E1D1B';
+          ctx.font = '900 15px -apple-system, "PingFang SC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText((locked ? '🔒 ' : '🏷️ ') + g.data.tag, g.x + g.w / 2, y + 24);
+
+          // Requirement sub-caption
+          ctx.font = '700 11px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillStyle = locked ? '#E11D48' : '#57534E';
+          const reqText = g.data.req ? `需已贴:${g.data.req}` : '无门槛贴上';
+          ctx.fillText(reqText, g.x + g.w / 2, y + 43);
+
+          // Closed wooden crossbar if blocked
+          if (locked && state === 'blocked' && g.side === lane) {
+            ctx.strokeStyle = '#E11D48';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(g.x + 10, y + 60);
+            ctx.lineTo(g.x + g.w - 10, y + 60);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+      }
+
+      function drawSiddharthaMeadow() {
+        // Serene sunlit meadow & shimmering river across the open canvas!
+        ctx.save();
+        ctx.fillStyle = '#F7FAF4';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Gentle river flowing diagonally / along the side
+        ctx.fillStyle = '#D8EEF8';
+        ctx.strokeStyle = '#1E1D1B';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(0, 150);
+        ctx.bezierCurveTo(180, 120, 420, 195, 620, 155);
+        ctx.lineTo(620, 265);
+        ctx.bezierCurveTo(410, 300, 190, 225, 0, 255);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Shimmering river ripples
+        ctx.strokeStyle = '#7DD3FC';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 6; i++) {
+          const rx = ((i * 115 + tick * 0.9) % 660) - 20;
+          const ry = 185 + (i % 3) * 24 + Math.sin(tick * 0.04 + i) * 4;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx + 32, ry);
+          ctx.stroke();
+        }
+
+        // Little drifting paper boat on the river
+        const boatX = ((tick * 0.75) % 680) - 30;
+        const boatY = 205 + Math.sin(tick * 0.05) * 4;
+        ctx.fillStyle = '#FFFDF9';
+        ctx.strokeStyle = '#1E1D1B';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(boatX - 16, boatY);
+        ctx.lineTo(boatX + 16, boatY);
+        ctx.lineTo(boatX + 10, boatY + 9);
+        ctx.lineTo(boatX - 10, boatY + 9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(boatX, boatY);
+        ctx.lineTo(boatX - 7, boatY - 11);
+        ctx.lineTo(boatX + 8, boatY);
+        ctx.fill();
+        ctx.stroke();
+
+        // Warm sun doodle
+        ctx.fillStyle = '#FEF08A';
+        ctx.beginPath();
+        ctx.arc(540, 66, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Little grass tufts
+        ctx.strokeStyle = '#4D7C0F';
+        ctx.lineWidth = 2;
+        [[85, 360], [210, 390], [430, 370], [545, 395]].forEach(([gx, gy]) => {
+          ctx.beginPath();
+          ctx.moveTo(gx, gy); ctx.lineTo(gx - 5, gy - 10);
+          ctx.moveTo(gx, gy); ctx.lineTo(gx + 1, gy - 12);
+          ctx.moveTo(gx, gy); ctx.lineTo(gx + 6, gy - 9);
+          ctx.stroke();
+        });
+
+        // Poetic caption in the sky
+        ctx.fillStyle = '#1E1D1B';
+        ctx.font = '800 15px -apple-system, "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('「听河水流淌的声音，这里没有跑道，也没有下一关。」', 310, 74);
+        ctx.restore();
+      }
+
+      function drawPlayer() {
+        ctx.save();
+        const bob = state === 'running' ? Math.sin(tick * 0.28) * 3.5 : Math.sin(tick * 0.05) * 1.5;
+        ctx.translate(playerX, PLAYER_Y + bob);
+
+        // Shadow
+        ctx.fillStyle = 'rgba(30,29,27,0.1)';
+        ctx.beginPath();
+        ctx.ellipse(0, 30, 18, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Legs (running or peaceful sitting in True Ending)
+        ctx.strokeStyle = '#1E1D1B';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        if (state === 'siddhartha_end') {
+          // Cross-legged peaceful sit
+          ctx.beginPath();
+          ctx.moveTo(-12, 24);
+          ctx.quadraticCurveTo(0, 31, 12, 24);
+          ctx.stroke();
+        } else {
+          const swing = state === 'running' ? Math.sin(tick * 0.28) * 7 : 0;
+          ctx.beginPath();
+          ctx.moveTo(-6, 16);
+          ctx.lineTo(-8, 28 + swing * 0.4);
+          ctx.moveTo(6, 16);
+          ctx.lineTo(8, 28 - swing * 0.4);
+          ctx.stroke();
+        }
+
+        // Little round hand-drawn body/head
+        ctx.fillStyle = '#FFFDF9';
+        ctx.strokeStyle = '#1E1D1B';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 21, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Face based on state & tag burden
+        if (state === 'siddhartha_end') {
+          // Serene smiling closed eyes ( ˘ω˘ )
+          ctx.fillStyle = '#FFDAD3';
+          ctx.beginPath();
+          ctx.ellipse(-11, 4, 4, 2.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(11, 4, 4, 2.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(-7, -2, 4, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(7, -2, 4, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 6, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+        } else if (state === 'blocked' || tags.length >= 2) {
+          // Sweating / strained face under societal pressure
+          ctx.fillStyle = '#1E1D1B';
+          ctx.beginPath();
+          ctx.arc(-7, -1, 2.3, 0, Math.PI * 2);
+          ctx.arc(7, -1, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-11, -7); ctx.lineTo(-4, -5);
+          ctx.moveTo(11, -7); ctx.lineTo(4, -5);
+          ctx.moveTo(-5, 8); ctx.quadraticCurveTo(0, 4, 5, 8);
+          ctx.stroke();
+          // Sweat drop
+          ctx.fillStyle = '#93C5FD';
+          ctx.beginPath();
+          ctx.arc(15, -9, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Innocent default face
+          ctx.fillStyle = '#1E1D1B';
+          ctx.beginPath();
+          ctx.arc(-7, -2, 2.4, 0, Math.PI * 2);
+          ctx.arc(7, -2, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-4, 7);
+          ctx.lineTo(4, 7);
+          ctx.stroke();
+        }
+
+        // Draw heavy societal tags stuck all over the player!
+        tags.forEach((t) => {
+          ctx.save();
+          ctx.translate(t.ox, t.oy);
+          ctx.rotate(t.rot);
+          ctx.font = '800 11px -apple-system, "PingFang SC", sans-serif';
+          const w = ctx.measureText(t.text).width + 14;
+          ctx.fillStyle = t.color;
+          ctx.strokeStyle = '#1E1D1B';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect(-w / 2, -10, w, 20, 5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#1E1D1B';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(t.text, 0, 0.5);
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (state === 'siddhartha_end') {
+          drawSiddharthaMeadow();
+          // Draw drifting peeled-off tags disappearing into the breeze
+          floatingTags.forEach((ft) => {
+            ctx.save();
+            ctx.globalAlpha = ft.alpha;
+            ctx.translate(ft.x, ft.y);
+            ctx.rotate(ft.rot);
+            ctx.fillStyle = ft.color;
+            ctx.strokeStyle = '#1E1D1B';
+            ctx.lineWidth = 1.6;
+            ctx.fillRect(-26, -9, 52, 18);
+            ctx.strokeRect(-26, -9, 52, 18);
+            ctx.fillStyle = '#1E1D1B';
+            ctx.font = '700 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(ft.text, 0, 3);
+            ctx.restore();
+          });
+          drawPlayer();
+          return;
+        }
+
+        // 1. Margin Wilderness Hints (Left & Right outside the track)
+        ctx.fillStyle = '#F3F0E8';
+        ctx.fillRect(0, 0, TRACK_L, canvas.height);
+        ctx.fillRect(TRACK_R, 0, canvas.width - TRACK_R, canvas.height);
+
+        // 2. Narrow Standard Single-Direction Road
+        ctx.fillStyle = '#FFFDF9';
+        ctx.fillRect(TRACK_L, 0, TRACK_R - TRACK_L, canvas.height);
+
+        // Scrolling center lane divider & forward arrows
+        ctx.save();
+        ctx.strokeStyle = '#DFDAD0';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([14, 14]);
+        ctx.lineDashOffset = -roadScroll;
+        ctx.beginPath();
+        ctx.moveTo(TRACK_MID, 0);
+        ctx.lineTo(TRACK_MID, canvas.height);
+        ctx.stroke();
+        ctx.restore();
+
+        // Guardrails (Left & Right track walls — crack & bend when edgeCrackLevel >= 2!)
+        [
+          { side: -1, x: TRACK_L },
+          { side: 1, x: TRACK_R }
+        ].forEach((rail) => {
+          ctx.save();
+          const cracking = edgeCrackLevel >= 2 && edgeCrackSide === rail.side;
+          ctx.strokeStyle = cracking ? '#E11D48' : '#1E1D1B';
+          ctx.lineWidth = 3.2;
+          if (cracking) ctx.setLineDash([8, 9]);
+          ctx.beginPath();
+          ctx.moveTo(rail.x, 0);
+          if (cracking) {
+            ctx.lineTo(rail.x, PLAYER_Y - 45);
+            ctx.lineTo(rail.x + rail.side * 18, PLAYER_Y);
+            ctx.lineTo(rail.x, PLAYER_Y + 45);
+          }
+          ctx.lineTo(rail.x, canvas.height);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 3. Societal Watching Eyes along both margins
+        const curSt = STAGES[Math.min(stageIdx, STAGES.length - 1)];
+        drawWatchingEye(80, 125, curSt.whisperL, false);
+        drawWatchingEye(540, 125, curSt.whisperR, true);
+        drawWatchingEye(72, 275, '「顺着标签走」', false);
+        drawWatchingEye(548, 275, '「别往外跑」', true);
+
+        // 4. Approaching Gate
+        if (stageIdx < STAGES.length) {
+          drawGate(STAGES[stageIdx], gateY);
+        }
+
+        // 5. Blocked Warning Stamp on Canvas
+        if (state === 'blocked' && blockReason) {
+          ctx.save();
+          ctx.fillStyle = '#FFE4E6';
+          ctx.strokeStyle = '#E11D48';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.roundRect(TRACK_L + 14, gateY - 44, TRACK_R - TRACK_L - 28, 32, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#BE123C';
+          ctx.font = '800 12px -apple-system, "PingFang SC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🚫 ' + blockReason, TRACK_MID, gateY - 24);
+          ctx.restore();
+        }
+
+        // 6. Top Stage Progress Pill
+        ctx.save();
+        ctx.fillStyle = '#1E1D1B';
+        ctx.font = '800 12px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`STAGE ${Math.min(stageIdx + 1, STAGES.length)} / ${STAGES.length}`, TRACK_MID, 24);
+        ctx.restore();
+
+        // 7. Player Character
+        drawPlayer();
+      }
+
+      function loop() {
+        update();
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      /* ---------- Swipe, Button & Keyboard Bindings ---------- */
+      let touchStart = null;
+      canvas.addEventListener('pointerdown', (e) => {
+        touchStart = { x: e.clientX, y: e.clientY, handled: false };
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!touchStart || touchStart.handled) return;
+        const dx = e.clientX - touchStart.x;
+        if (Math.abs(dx) >= 26) {
+          touchStart.handled = true;
+          moveSide(dx < 0 ? -1 : 1);
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        touchStart = null;
+      });
+
+      document.getElementById('btn-left').addEventListener('click', () => moveSide(-1));
+      document.getElementById('btn-right').addEventListener('click', () => moveSide(1));
+      document.getElementById('btn-replay').addEventListener('click', () => {
+        WeirdKit.sfx.tok();
+        resetGame();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          e.preventDefault();
+          moveSide(-1);
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          e.preventDefault();
+          moveSide(1);
+        }
+      });
+
+      WeirdKit.mountMiniNav({
+        num: '06',
+        title: '悉达多',
+        onReset: resetGame
+      });
+
+      resetGame();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
