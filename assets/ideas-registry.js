@@ -6,6 +6,21 @@
    ========================================================================== */
 window.ARCADE_IDEAS = [
   {
+    id: 'love-duel',
+    num: '04',
+    path: 'ideas/love-duel/index.html',
+    accent: '#FFE4EC',
+    tag: '💕 恋爱比大小',
+    tagEn: '💕 Couple High-Low',
+    title: '恋爱怪题比大小',
+    titleEn: 'Love & Weirdness High-Low',
+    desc: '谁暗恋时间更长？谁手更大？谁好想来积分更高？谁为省 AI 额度熬夜更晚？支持同屏盲填翻牌 & 异地链接挑战！',
+    descEn: 'Compare crushes, palm size, snack loyalty points & late-night AI endurance! Play face-to-face or via secret link.',
+    duration: '17+6 题 · 双人对战',
+    durationEn: '17+6 Qs · 2P Duel',
+    illustration: 'loveduel'
+  },
+  {
     id: 'cut-to-fit',
     num: '01',
     path: 'ideas/cut-to-fit/index.html',

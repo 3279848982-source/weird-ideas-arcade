@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>#04 恋爱怪题比大小 · Love &amp; Weirdness High-Low Duel</title>
+  <style>
+    :root {
+      --paper: #FAF8F3;
+      --card: #FFFDF9;
+      --ink: #1E1D1B;
+      --ink-soft: #6B665E;
+      --ink-faint: #9E988E;
+      --line: #DFDAD0;
+      --butter: #FFF1B8;
+      --blush: #FFDAD3;
+      --rose: #FFC2CC;
+      --mint: #DDF2E3;
+      --mist: #E2E8FF;
+      --sketch: 22px 26px 20px 24px / 24px 20px 26px 22px;
+      --pill: 255px 20px 225px 20px / 20px 225px 20px 255px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      background-image: radial-gradient(#E3DDD1 1.1px, transparent 1.1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+    .shell {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 68px 16px 56px;
+    }
+
+    .sketch-card {
+      background: var(--card);
+      border: 2.3px solid var(--ink);
+      border-radius: var(--sketch);
+      box-shadow: 4.5px 4.5px 0 var(--ink);
+      padding: 22px 22px;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: var(--pill);
+      box-shadow: 2.5px 2.5px 0 var(--ink);
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+    }
+    .btn:hover {
+      transform: translate(-1px, -1.5px);
+      box-shadow: 3.5px 4px 0 var(--ink);
+      background: #FFF9E6;
+    }
+    .btn:active {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+    .btn.primary { background: var(--blush); }
+    .btn.primary:hover { background: var(--rose); }
+    .btn.butter { background: var(--butter); }
+    .btn.mint { background: var(--mint); }
+    .btn.small {
+      padding: 5px 12px;
+      font-size: 12.5px;
+      box-shadow: 1.8px 1.8px 0 var(--ink);
+    }
+
+    .screen { display: none; }
+    .screen.active {
+      display: block;
+      animation: popIn 0.2s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- Setup Screen ---------- */
+    .title-banner {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .eyebrow {
+      display: inline-block;
+      background: var(--blush);
+      border: 1.6px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .title-banner h1 {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 4vw, 29px);
+    }
+    .title-banner p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .mode-box {
+      border: 2.2px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      background: #FCFBF8;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .mode-box.selected {
+      border-color: var(--ink);
+      background: var(--butter);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .mode-box strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+    .mode-box span {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      line-height: 1.45;
+      display: block;
+    }
+
+    .players-setup {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .player-setup-col {
+      border: 1.8px dashed #C7C1B4;
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: #FCFBF7;
+    }
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .text-input {
+      width: 100%;
+      background: #FFF;
+      border: 2px solid var(--ink);
+      border-radius: 11px;
+      padding: 8px 11px;
+      font-size: 14px;
+      outline: none;
+    }
+    .text-input:focus {
+      box-shadow: 2.5px 2.5px 0 var(--blush), 2.5px 2.5px 0 1.5px var(--ink);
+    }
+
+    .avatar-strip {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .av-chip {
+      border: 1.6px solid var(--line);
+      background: #FFF;
+      border-radius: 10px;
+      padding: 3px;
+      cursor: pointer;
+    }
+    .av-chip.selected {
+      border-color: var(--ink);
+      background: var(--blush);
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+    }
+
+    /* Question Bank Selector */
+    .qbank-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .bonus-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--mint);
+      border: 1.8px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .q-list-collapse {
+      max-height: 230px;
+      overflow-y: auto;
+      border: 1.8px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: #FCFBF7;
+      margin-bottom: 12px;
+    }
+    .q-check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 2px;
+      font-size: 13px;
+      border-bottom: 1px dashed #EAE5DA;
+      cursor: pointer;
+    }
+    .q-check-item:last-child { border-bottom: none; }
+    .q-badge-bonus {
+      background: var(--mint);
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      padding: 0 7px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* ---------- Scoreboard HUD ---------- */
+    .scoreboard {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 2.5px 2.5px 0 var(--ink);
+      padding: 7px 16px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .progress-tag {
+      background: var(--butter);
+      border: 1.6px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+    }
+
+    /* ---------- Question Duel Card ---------- */
+    .q-category-pill {
+      display: inline-block;
+      background: #F2EFE8;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .q-main-title {
+      margin: 0 0 8px;
+      font-size: clamp(19px, 3.2vw, 24px);
+      line-height: 1.35;
+    }
+    .q-rule-hint {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+
+    .helper-widget {
+      background: #FAF6EC;
+      border: 1.6px dashed #BFB8A8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+    }
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .preset-chip {
+      background: #FFF;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset-chip:hover { background: var(--butter); }
+
+    .input-turn-box {
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      padding: 16px;
+      background: #FFF;
+      margin-bottom: 12px;
+    }
+    .turn-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .val-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .big-num-input, .big-select {
+      flex: 1;
+      background: #FCFBF7;
+      border: 2.2px solid var(--ink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 18px;
+      font-weight: 800;
+      outline: none;
+    }
+    .unit-badge {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    /* ---------- Simultaneous Flip Cards ---------- */
+    .duel-arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 16px 0;
+    }
+    .flip-card {
+      border: 2.2px solid var(--ink);
+      border-radius: 18px;
+      padding: 16px 12px;
+      text-align: center;
+      background: #FFF;
+      position: relative;
+      box-shadow: 3px 3px 0 var(--ink);
+      animation: cardFlipIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .flip-card.winner {
+      background: var(--butter);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .flip-card.tie {
+      background: var(--mint);
+    }
+    @keyframes cardFlipIn {
+      from { transform: rotateY(75deg) scale(0.92); opacity: 0; }
+      to { transform: rotateY(0deg) scale(1); opacity: 1; }
+    }
+    .crown-tag {
+      display: inline-block;
+      background: var(--blush);
+      border: 1.6px solid var(--ink);
+      border-radius: 999px;
+      padding: 1px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .reveal-val {
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 900;
+      margin: 6px 0 4px;
+      word-break: break-word;
+    }
+    .reveal-note {
+      font-size: 12px;
+      color: var(--ink-soft);
+      background: rgba(255,255,255,0.7);
+      border-radius: 8px;
+      padding: 2px 8px;
+      display: inline-block;
+    }
+    .followup-box {
+      background: #FFF5F5;
+      border: 2px dashed var(--ink);
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    /* ---------- Certificate / Summary ---------- */
+    .cert-card {
+      background: #FFFDF9;
+      border: 2.6px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 24px 20px;
+      position: relative;
+    }
+    .cert-stamp {
+      display: inline-block;
+      border: 2px solid #E11D48;
+      color: #E11D48;
+      border-radius: 10px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      transform: rotate(-3deg);
+      margin-bottom: 8px;
+    }
+    .cert-title {
+      font-size: clamp(21px, 3.6vw, 27px);
+      font-weight: 900;
+      margin: 4px 0 12px;
+    }
+    .highlight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .hl-item {
+      background: #FAF6EC;
+      border: 1.8px solid var(--ink);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .recap-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 12.5px;
+    }
+    .recap-table th, .recap-table td {
+      padding: 7px 6px;
+      border-bottom: 1px dashed var(--line);
+      text-align: left;
+    }
+    .recap-table td.win-cell {
+      font-weight: 900;
+      background: rgba(255, 241, 184, 0.55);
+      border-radius: 6px;
+    }
+
+    .share-url-box {
+      width: 100%;
+      background: #F4F1EA;
+      border: 1.8px solid var(--ink);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      word-break: break-all;
+      margin: 10px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: #FFF;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 2000;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .mode-grid, .players-setup, .duel-arena {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+
+    <!-- ==================== SCREEN 1: SETUP ==================== -->
+    <section class="screen active" id="screen-setup">
+      <div class="sketch-card">
+        <div class="title-banner">
+          <span class="eyebrow">LOVE &amp; WEIRDNESS HIGH-LOW DUEL</span>
+          <h1>💕 恋爱怪题比大小</h1>
+          <p>从暗恋史、手掌心眼比到红果短剧集数与赵一鸣积分——各自盲填底牌，3、2、1 同时翻牌看谁赢！</p>
+        </div>
+
+        <span class="field-label">1. 选择对战方式</span>
+        <div class="mode-grid">
+          <button type="button" class="mode-box selected" id="mode-local">
+            <strong>👫 面对面同屏盲填翻牌</strong>
+            <span>两个人共用一部手机/电脑，每题轮流输入自动遮挡，同时翻牌开奖聊八卦。</span>
+          </button>
+          <button type="button" class="mode-box" id="mode-remote">
+            <strong>💌 生成专属链接异地挑战</strong>
+            <span>你先一次性填好底牌生成加密链接，微信发给另一半，Ta 边填边翻开你的底牌！</span>
+          </button>
+        </div>
+
+        <span class="field-label">2. 双方昵称与小表情</span>
+        <div class="players-setup">
+          <div class="player-setup-col">
+            <label class="field-label" for="p1-name">甲方（你）</label>
+            <input class="text-input" id="p1-name" type="text" maxlength="12" value="我方选手" />
+            <div class="avatar-strip" id="p1-avatars"></div>
+          </div>
+          <div class="player-setup-col" id="p2-setup-col">
+            <label class="field-label" for="p2-name">乙方（Ta）</label>
+            <input class="text-input" id="p2-name" type="text" maxlength="12" value="心动对手" />
+            <div class="avatar-strip" id="p2-avatars"></div>
+          </div>
+        </div>
+
+        <div class="qbank-header">
+          <span class="field-label" style="margin:0;">3. 出题清单（已选 <span id="selected-q-count">17</span> 题）</span>
+          <label class="bonus-toggle">
+            <input type="checkbox" id="toggle-bonus-pack" />
+            <span>➕ 开启 6 道同风备选怪题</span>
+          </label>
+        </div>
+
+        <div class="q-list-collapse" id="q-checklist"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
+          <input class="text-input" id="custom-q-title" type="text" maxlength="36" placeholder="想临时加一道题？例如：在海底捞等位最久的一次…" style="flex:1;min-width:200px;" />
+          <input class="text-input" id="custom-q-unit" type="text" maxlength="8" placeholder="单位(如:分钟)" style="width:110px;" />
+          <button type="button" class="btn small butter" id="btn-add-custom-q">+ 加进题库</button>
+        </div>
+
+        <div style="text-align:center;">
+          <button type="button" class="btn primary" id="btn-start-game" style="width:100%;max-width:320px;font-size:15.5px;padding:12px 20px;">
+            🎴 开始比大小！
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: REMOTE INVITE BANNER (FOR PLAYER B) ==================== -->
+    <section class="screen" id="screen-remote-welcome">
+      <div class="sketch-card" style="text-align:center;">
+        <div id="remote-host-face" style="display:flex;justify-content:center;margin-bottom:10px;"></div>
+        <span class="eyebrow">💌 收到一份异地比大小战书</span>
+        <h2 id="remote-welcome-title" style="margin:6px 0 8px;"></h2>
+        <p style="color:var(--ink-soft);font-size:14px;line-height:1.6;max-width:460px;margin:0 auto 18px;">
+          对方已经偷偷填好了全部底牌并封存在这条链接里！<br/>在下面填上你的名字，每答完一题就能当场翻开 Ta 的底牌比大小。
+        </p>
+        <div style="max-width:280px;margin:0 auto 16px;text-align:left;">
+          <label class="field-label" for="guest-name-input">你的昵称</label>
+          <input class="text-input" id="guest-name-input" type="text" maxlength="12" value="应战选手" />
+          <div class="avatar-strip" id="guest-avatars" style="justify-content:center;margin-top:10px;"></div>
+        </div>
+        <button type="button" class="btn primary" id="btn-accept-duel" style="padding:11px 28px;font-size:15px;">
+          🔥 接受挑战，开始翻牌！
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: ACTIVE GAMEPLAY ==================== -->
+    <section class="screen" id="screen-play">
+      <div class="scoreboard" id="scoreboard-bar">
+        <div class="score-pill"><span id="hud-p1-name">我方</span>: <span id="hud-p1-score">0</span> 胜</div>
+        <span class="progress-tag" id="hud-progress">1 / 17</span>
+        <div class="score-pill"><span id="hud-p2-name">对方</span>: <span id="hud-p2-score">0</span> 胜</div>
+      </div>
+
+      <div class="sketch-card">
+        <span class="q-category-pill" id="play-q-cat">💗 恋爱档案</span>
+        <h2 class="q-main-title" id="play-q-title"></h2>
+        <p class="q-rule-hint" id="play-q-hint"></p>
+
+        <!-- Dynamic Helper Widget (BMI / Hand Ruler / Heart Presets) -->
+        <div class="helper-widget" id="play-helper" style="display:none;"></div>
+
+        <!-- Input Box -->
+        <div class="input-turn-box" id="turn-input-panel">
+          <div class="turn-header">
+            <span id="turn-avatar"></span>
+            <span id="turn-prompt-text">轮到「我方」偷偷填写（别让对方偷看屏幕）</span>
+          </div>
+
+          <div class="val-row" id="numeric-input-wrap">
+            <input class="big-num-input" id="answer-num-input" type="number" step="any" placeholder="输入数字…" />
+            <span class="unit-badge" id="answer-unit-label">个</span>
+          </div>
+
+          <div class="val-row" id="night-select-wrap" style="display:none;">
+            <select class="big-select" id="answer-night-select"></select>
+          </div>
+
+          <input class="text-input" id="answer-note-input" type="text" maxlength="22" placeholder="可选悄悄话备注（翻牌时一起亮出，如：高中同桌 / 其实是左耳）" />
+
+          <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn butter" id="btn-palm-override" style="display:none;">🖐️ 现场手贴手比完了，直接判胜负</button>
+            <button type="button" class="btn primary" id="btn-submit-turn">🙈 填好了，密封底牌</button>
+          </div>
+        </div>
+
+        <!-- Quick Face-to-Face Judge Panel (for palm comparison override) -->
+        <div class="input-turn-box" id="direct-judge-panel" style="display:none;text-align:center;">
+          <p style="margin:0 0 12px;font-weight:800;">把你们俩的手掌面对面贴在一起！谁的手更大？</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn butter" id="judge-p1-win"></button>
+            <button type="button" class="btn mint" id="judge-tie">🤝 一模一样大</button>
+            <button type="button" class="btn primary" id="judge-p2-win"></button>
+          </div>
+        </div>
+
+        <!-- Reveal Panel -->
+        <div id="reveal-panel" style="display:none;">
+          <div class="duel-arena" id="duel-arena-cards"></div>
+          <div class="followup-box" id="followup-text"></div>
+          <div style="text-align:center;">
+            <button type="button" class="btn primary" id="btn-next-round" style="padding:10px 28px;font-size:15px;">下一题 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: SHARE LINK GENERATED (FOR HOST) ==================== -->
+    <section class="screen" id="screen-share-link">
+      <div class="sketch-card" style="text-align:center;">
+        <div style="display:flex;justify-content:center;margin-bottom:10px;" id="share-done-face"></div>
+        <span class="eyebrow">🔒 底牌密封完毕</span>
+        <h2 style="margin:6px 0 8px;">你的专属挑战链接已生成！</h2>
+        <p style="font-size:13.5px;color:var(--ink-soft);line-height:1.6;margin:0 auto 12px;max-width:460px;">
+          把下面这段链接发给微信里的另一半——Ta 点开就能一题题作答并现场翻开你的底牌，最后还能把战报回执发回给你！
+        </p>
+        <div class="share-url-box" id="generated-duel-url"></div>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px;">
+          <button type="button" class="btn primary" id="btn-copy-duel-url">📋 一键复制微信挑战链接</button>
+          <button type="button" class="btn" id="btn-back-setup-from-share">← 重新开一局</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: FINAL DUAL CERTIFICATE ==================== -->
+    <section class="screen" id="screen-result">
+      <div class="cert-card" id="cert-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+          <span class="cert-stamp">怪想法游乐场 · 恋爱比大小鉴定书</span>
+          <span style="font-size:12px;color:var(--ink-faint);font-family:monospace;" id="cert-date"></span>
+        </div>
+
+        <div id="cert-players-header" style="display:flex;align-items:center;gap:14px;margin:10px 0;flex-wrap:wrap;"></div>
+
+        <h2 class="cert-title" id="cert-couple-title"></h2>
+        <p style="margin:0;font-size:13.5px;color:var(--ink-soft);line-height:1.6;" id="cert-summary-desc"></p>
+
+        <div class="highlight-grid" id="cert-highlights"></div>
+
+        <details open style="margin-top:12px;">
+          <summary style="font-size:13.5px;font-weight:800;cursor:pointer;">📋 全部题目底牌对照表</summary>
+          <table class="recap-table" id="recap-table"></table>
+        </details>
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px;">
+        <button type="button" class="btn primary" id="btn-download-cert">🖼️ 保存鉴定书长图 (.png)</button>
+        <button type="button" class="btn butter" id="btn-share-result-link">📤 复制战报链接发给对方</button>
+        <button type="button" class="btn" id="btn-play-again">↻ 再玩一局</button>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="../../assets/shared-kit.js"></script>
+  <script>
+    (function () {
+      const NIGHT_OPTIONS = [
+        { val: 0, label: '没为这事熬过夜（早睡健康人）' },
+        { val: 23, label: '晚上 23:00' },
+        { val: 23.5, label: '晚上 23:30' },
+        { val: 24, label: '00:00（卡零点刷新！）' },
+        { val: 24.5, label: '凌晨 00:30' },
+        { val: 25, label: '凌晨 01:00' },
+        { val: 25.5, label: '凌晨 01:30' },
+        { val: 26, label: '凌晨 02:00' },
+        { val: 26.5, label: '凌晨 02:30' },
+        { val: 27, label: '凌晨 03:00' },
+        { val: 27.5, label: '凌晨 03:30' },
+        { val: 28, label: '凌晨 04:00' },
+        { val: 28.5, label: '凌晨 04:30' },
+        { val: 29, label: '凌晨 05:00' },
+        { val: 30, label: '早上 06:00+（天都亮了）' },
+        { val: 32, label: '直接通宵没睡！' }
+      ];
+
+      /* ===== 17 Core Questions from User + 6 Optional Same-Vibe Bonus Questions ===== */
+      const BASE_QUESTIONS = [
+        {
+          id: 'q1', core: true, cat: '💗 心动档案',
+          title: '谁从小到大喜欢过的人的数量更多？',
+          unit: '个', hint: '包含暗恋、明恋、谈过的（三次元真人，纸片人先不算！）',
+          followup: '数量领先的那位请坦白：里面有没有只维持了三天的「走廊擦肩而过型心动」？'
+        },
+        {
+          id: 'q2', core: true, cat: '💗 心动档案',
+          title: '从小到大喜欢过的人的年龄最大是几岁？',
+          unit: '岁', hint: '填你喜欢 Ta 那时候对方的真实年龄',
+          followup: '纪录保持者请发言：所以你其实是隐藏的年上控 / 成熟风爱好者吗？'
+        },
+        {
+          id: 'q3', core: true, cat: '🖐️ 身体测量',
+          title: '谁的手更大？',
+          unit: 'cm', helper: 'hand',
+          hint: '填手腕横纹到中指尖的长度（cm）；如果你们正面对面坐着，也可以点右下角直接手贴手比！',
+          followup: '手更大的那位喜提「终身拧瓶盖 & 冬天暖手宝」荣誉岗位。'
+        },
+        {
+          id: 'q4', core: true, cat: '🌚 灵魂拷问',
+          title: '谁的心眼最大？',
+          unit: 'mm', helper: 'heart',
+          hint: '请诚实自评你的心眼直径（毫米），也可以点下方快捷参照物',
+          followup: '自称心眼大的那位——如果对方现在回消息只回一个「哦。」，你心眼还能剩几毫米？'
+        },
+        {
+          id: 'q5', core: true, cat: '💗 心动档案',
+          title: '从小到大暗恋过一个人时间最长是多久？',
+          unit: '个月', hint: '按月换算（例如半年填 6，三年填 36，没暗恋过填 0）',
+          followup: '憋这么久都没说破，是忍者神龟本龟吗？快讲讲最后是怎么下头的！'
+        },
+        {
+          id: 'q6', core: true, cat: '🍂 情感空窗',
+          title: '从小到大空窗期最长的一段是多久？',
+          unit: '年', hint: '支持小数（如 1.5 年；如果母胎单身请直接填当前年龄！）',
+          followup: '空窗期冠军荣获「清心寡欲大师」称号——所以单身那几年都在干嘛？'
+        },
+        {
+          id: 'q7', core: true, cat: '⚖️ 人生巅峰',
+          title: '从小到大体重最高时对应到的 BMI 是多少？',
+          unit: 'BMI', helper: 'bmi',
+          hint: '不知道具体数值可以用下方小工具一键换算',
+          followup: '巅峰时期的每一斤肉，都是认真吃过的夜宵和奶茶勋章！'
+        },
+        {
+          id: 'q8', core: true, cat: '🏆 考场战神',
+          title: '从小到大参与人数多的考试，排名最高是第几名？',
+          unit: '名', lowerWins: true,
+          hint: '🏆 填全年级/全市/高考等大型统考的最高名次（注意：本题名次数字越小越厉害，第 1 名 > 第 20 名！）',
+          followup: '失敬失敬，原来身边坐着一位深藏不露的考场狠人。'
+        },
+        {
+          id: 'q9', core: true, cat: '🎨 执着认证',
+          title: '从小到大投入时间最长的一个兴趣爱好坚持了多久？',
+          unit: '年', noteHint: '在备注里写上是什么爱好！（如：画画 / 打游戏 / 拼乐高）',
+          hint: '填坚持的年数，强烈建议在下方备注框写上是哪个爱好',
+          followup: '坚持这么久的爱好现在还在玩吗？现场给对方展示或安利十秒钟！'
+        },
+        {
+          id: 'q10', core: true, cat: '🤒 脆弱时刻',
+          title: '从小到大生过最久的一次病持续了多少天？',
+          unit: '天', hint: '按大概休养/治疗的天数算',
+          followup: '心疼三秒钟……以后换对方负责监督你按时喝水、少熬夜。'
+        },
+        {
+          id: 'q11', core: true, cat: '🌳 家族基因',
+          title: '三代直系血亲里年龄最大的一位是多少岁？',
+          unit: '岁', hint: '爷爷奶奶/外公外婆/太辈里的最高寿纪录',
+          followup: '长寿基因大比拼！看来你们八十岁还能一起骑小电驴去抢超市特价鸡蛋。'
+        },
+        {
+          id: 'q12', core: true, cat: '📱 电子榨菜',
+          title: '看过红果短剧单季集数最多的一部有多少集？',
+          unit: '集', hint: '一集接一集刷停不下来的最高纪录（没看过填 0）',
+          followup: '老实交代，那部剧是不是叫《战神归来发现六个萌宝》或者《豪门后妈不好当》？'
+        },
+        {
+          id: 'q13', core: true, cat: '🤖 赛博抠门',
+          title: '为了节省 AI 额度（蹲刷新/错峰薅羊毛）熬夜到几点？',
+          unit: '', type: 'night',
+          hint: '越晚（越接近天亮通宵）算越大！',
+          followup: '为了省点 AI 额度把黑眼圈熬出来，AI 听了都要连夜给你磕一个。'
+        },
+        {
+          id: 'q14', core: true, cat: '🎧 迷糊指数',
+          title: '最近一年丢耳机的次数？',
+          unit: '次', hint: '掉进床缝找不着、单只失踪或者整盒弄丢都算 1 次',
+          followup: '耳机厂商年度最佳慈善家！你现在的左耳和右耳还是原配一家人吗？'
+        },
+        {
+          id: 'q15', core: true, cat: '🍬 零食仓鼠',
+          title: '「好想来」&「赵一鸣」的会员积分加起来有多少？',
+          unit: '分', hint: '可现场打开微信小程序瞄一眼（没注册过填 0）',
+          followup: '积分更高的这位是野生零食仓鼠转世吧！下次逛零食店必须带对方进货。'
+        },
+        {
+          id: 'q16', core: true, cat: '🔥 互联网嘴替',
+          title: '在互联网发表的帖子或评论，单条最多获得过多少点赞？',
+          unit: '赞', hint: '小红书 / 抖音 / B站 / 微博 / 知乎 / 贴吧全平台最高纪录',
+          followup: '快从实招来，那条万赞/高赞神评到底写了什么虎狼之词？'
+        },
+        {
+          id: 'q17', core: true, cat: '📚 极限求生',
+          title: '为了期末周不挂科，最狠的一次熬夜到几点？',
+          unit: '', type: 'night',
+          hint: '一盏台灯一支笔，一个晚上创造一个学期奇迹的最高纪录',
+          followup: '极限预习大师——最后那门课到底低空飘过没有？'
+        },
+
+        /* ----- 6 Optional Bonus Questions (Same Vibe!) ----- */
+        {
+          id: 'b18', core: false, cat: '📸 手机内存',
+          title: '手机相册里现在存着的照片 & 表情包总共有多少张？',
+          unit: '张', hint: '打开手机相册滑到最底下看一眼真实数字',
+          followup: '敢不敢让对方随便说个 1~100 的数字，数到那张照片亮出来看看？'
+        },
+        {
+          id: 'b19', core: false, cat: '⏰ 起床困难',
+          title: '手机闹钟列表里，为了早起设得最密的一次连续设了几个闹钟？',
+          unit: '个', hint: '比如 7:00、7:05、7:08、7:10……一共几个',
+          followup: '设十个闹钟结果只吵醒了旁边人、自己睡得像猪一样的是谁？'
+        },
+        {
+          id: 'b20', core: false, cat: '🗂️ 收藏吃灰',
+          title: 'B站「稍后再看」或收藏夹里吃灰没看的内容大概有多少条？',
+          unit: '条', hint: '凭直觉或打开看一眼，「收藏 = 学会了」',
+          followup: '里面是不是躺着三年前收藏的健身帕梅拉和英语学习教程？'
+        },
+        {
+          id: 'b21', core: false, cat: '🏠 终极宅力',
+          title: '连续不出门宅在家的最长纪录是多少天？',
+          unit: '天', hint: '下楼拿外卖不算的话能宅多久',
+          followup: '只要不见外人，不洗头就是最高级的环保节水行为！'
+        },
+        {
+          id: 'b22', core: false, cat: '🛒 购物车养老',
+          title: '购物车里放了最久一直没删也没买的一件东西躺了多久？',
+          unit: '个月', hint: '打开淘宝/京东购物车拉到最底下看看那位元老',
+          followup: '到底是什么宝贝能在购物车里养老这么久还不下单？'
+        },
+        {
+          id: 'b23', core: false, cat: '🔪 砍一刀痛觉',
+          title: '拼多多砍一刀离成功最近的一次，卡在小数点后几位？',
+          unit: '位', hint: '比如卡在 99.99% 算 2 位，从没参与过填 0',
+          followup: '从还差 0.1 元砍到还差 0.01 颗钻石的痛，经历过的人都沉默了。'
+        }
+      ];
+
+      const AVATAR_KEYS = ['smug', 'sweat', 'aggrieved', 'shock', 'sleepy', 'zen'];
+
+      let allQuestions = [...BASE_QUESTIONS];
+      let selectedIds = new Set(BASE_QUESTIONS.filter((q) => q.core).map((q) => q.id));
+
+      let gameMode = 'local'; // 'local' | 'remote_host' | 'remote_guest'
+      let p1 = { name: '我方选手', mood: 'smug' };
+      let p2 = { name: '心动对手', mood: 'sweat' };
+
+      let activeDeck = [];
+      let roundIdx = 0;
+      let turnStep = 1; // 1 = P1 inputting, 2 = P2 inputting
+      let tempP1Ans = null;
+      let records = []; // [{ q, a1: {val, display, note}, a2: {val, display, note}, winner: 0|1|2 }]
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function switchScreen(id) {
+        document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* UTF-8 safe Base64 URL Hash Codec for zero-server remote duel! */
+      function encodePayload(obj) {
+        const json = JSON.stringify(obj);
+        const bytes = new TextEncoder().encode(json);
+        let bin = '';
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function decodePayload(str) {
+        const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+
+      function formatNightLabel(val) {
+        const found = NIGHT_OPTIONS.find((o) => o.val === Number(val));
+        if (found) return found.label.replace(/（.*）/, '');
+        return val + '点';
+      }
+
+      function formatDisplay(q, val) {
+        if (q.type === 'night') return formatNightLabel(val);
+        if (q.lowerWins) return `第 ${val} 名`;
+        return `${val} ${q.unit || ''}`.trim();
+      }
+
+      function judgeWinner(q, v1, v2) {
+        const n1 = Number(v1);
+        const n2 = Number(v2);
+        if (Math.abs(n1 - n2) < 1e-9) return 0; // tie
+        if (q.lowerWins) return n1 < n2 ? 1 : 2;
+        return n1 > n2 ? 1 : 2;
+      }
+
+      /* ---------- Setup Screen Rendering ---------- */
+      function renderAvatarStrip(containerId, currentMood, onPick) {
+        const wrap = document.getElementById(containerId);
+        wrap.innerHTML = '';
+        AVATAR_KEYS.forEach((k) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'av-chip' + (k === currentMood ? ' selected' : '');
+          btn.innerHTML = WeirdKit.faceSVG(k, '#FFFDF9', 32);
+          btn.addEventListener('click', () => {
+            WeirdKit.sfx.tok();
+            onPick(k);
+            renderAvatarStrip(containerId, k, onPick);
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderQuestionChecklist() {
+        const list = document.getElementById('q-checklist');
+        list.innerHTML = '';
+        allQuestions.forEach((q, idx) => {
+          const row = document.createElement('label');
+          row.className = 'q-check-item';
+          const checked = selectedIds.has(q.id) ? 'checked' : '';
+          row.innerHTML = `
+            <input type="checkbox" data-qid="${q.id}" ${checked} />
+            <span style="flex:1;"><strong>${idx + 1}.</strong> ${escapeHtml(q.title)}</span>
+            ${q.core ? '' : '<span class="q-badge-bonus">备选加餐</span>'}
+          `;
+          row.querySelector('input').addEventListener('change', (e) => {
+            WeirdKit.sfx.tok();
+            if (e.target.checked) selectedIds.add(q.id);
+            else selectedIds.delete(q.id);
+            document.getElementById('selected-q-count').textContent = selectedIds.size;
+          });
+          list.appendChild(row);
+        });
+        document.getElementById('selected-q-count').textContent = selectedIds.size;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function initSetup() {
+        renderAvatarStrip('p1-avatars', p1.mood, (m) => { p1.mood = m; });
+        renderAvatarStrip('p2-avatars', p2.mood, (m) => { p2.mood = m; });
+        renderQuestionChecklist();
+
+        // Populate night select dropdown
+        const nightSel = document.getElementById('answer-night-select');
+        nightSel.innerHTML = NIGHT_OPTIONS.map((o) => `<option value="${o.val}">${o.label}</option>`).join('');
+
+        // Mode switcher
+        const btnLocal = document.getElementById('mode-local');
+        const btnRemote = document.getElementById('mode-remote');
+        const p2Col = document.getElementById('p2-setup-col');
+        const startBtn = document.getElementById('btn-start-game');
+
+        btnLocal.addEventListener('click', () => {
+          WeirdKit.sfx.tok();
+          gameMode = 'local';
+          btnLocal.classList.add('selected');
+          btnRemote.classList.remove('selected');
+          p2Col.style.opacity = '1';
+          startBtn.textContent = '🎴 开始同屏比大小！';
+        });
+
+        btnRemote.addEventListener('click', () => {
+          WeirdKit.sfx.tok();
+          gameMode = 'remote_host';
+          btnRemote.classList.add('selected');
+          btnLocal.classList.remove('selected');
+          p2Col.style.opacity = '0.55';
+          startBtn.textContent = '🔒 先填我的底牌并生成挑战链接';
+        });
+
+        // Toggle 6 bonus questions
+        document.getElementById('toggle-bonus-pack').addEventListener('change', (e) => {
+          WeirdKit.sfx.pop();
+          allQuestions.forEach((q) => {
+            if (!q.core) {
+              if (e.target.checked) selectedIds.add(q.id);
+              else selectedIds.delete(q.id);
+            }
+          });
+          renderQuestionChecklist();
+        });
+
+        // Add custom question
+        document.getElementById('btn-add-custom-q').addEventListener('click', () => {
+          const tInput = document.getElementById('custom-q-title');
+          const uInput = document.getElementById('custom-q-unit');
+          const title = tInput.value.trim();
+          if (!title) {
+            showToast('先写下你想比的问题哦');
+            return;
+          }
+          const unit = uInput.value.trim() || '分';
+          const newQ = {
+            id: 'c' + Date.now().toString(36),
+            core: false,
+            isCustom: true,
+            cat: '✨ 自定义脑洞',
+            title,
+            unit,
+            hint: '按你们约定的标准填写数字，数字更大的一方获胜！',
+            followup: '这道自创题赢了的人，可以现场向对方提一个不讲理的小要求！'
+          };
+          allQuestions.push(newQ);
+          selectedIds.add(newQ.id);
+          tInput.value = '';
+          uInput.value = '';
+          WeirdKit.sfx.pop(1.2);
+          renderQuestionChecklist();
+          showToast('✨ 已加进本局题库！');
+        });
+
+        // Start Game
+        startBtn.addEventListener('click', () => {
+          activeDeck = allQuestions.filter((q) => selectedIds.has(q.id));
+          if (!activeDeck.length) {
+            showToast('至少勾选 1 道题才能比大小哦！');
+            return;
+          }
+          p1.name = document.getElementById('p1-name').value.trim() || '我方选手';
+          p2.name = document.getElementById('p2-name').value.trim() || '心动对手';
+          roundIdx = 0;
+          records = [];
+          WeirdKit.sfx.pop(1.1);
+          switchScreen('screen-play');
+          startRound();
+        });
+      }
+
+      /* ---------- Gameplay Round Flow ---------- */
+      function updateScoreboard() {
+        const s1 = records.filter((r) => r.winner === 1).length;
+        const s2 = records.filter((r) => r.winner === 2).length;
+        document.getElementById('hud-p1-name').textContent = p1.name;
+        document.getElementById('hud-p2-name').textContent = gameMode === 'remote_host' ? '待应战' : p2.name;
+        document.getElementById('hud-p1-score').textContent = s1;
+        document.getElementById('hud-p2-score').textContent = s2;
+        document.getElementById('hud-progress').textContent = `${Math.min(roundIdx + 1, activeDeck.length)} / ${activeDeck.length}`;
+      }
+
+      function renderHelperWidget(q) {
+        const box = document.getElementById('play-helper');
+        const numInput = document.getElementById('answer-num-input');
+
+        if (q.helper === 'bmi') {
+          box.style.display = 'block';
+          box.innerHTML = `
+            <div style="font-weight:800;margin-bottom:6px;">🧮 记不清巅峰 BMI？输入身高和最高体重自动算：</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <input type="number" id="bmi-h" placeholder="身高(cm)" style="width:95px;padding:5px 8px;border:1.6px solid #1E1D1B;border-radius:8px;" />
+              <input type="number" id="bmi-w" placeholder="最高体重(kg)" style="width:112px;padding:5px 8px;border:1.6px solid #1E1D1B;border-radius:8px;" />
+              <button type="button" class="preset-chip" id="btn-calc-bmi">自动填入 BMI</button>
+            </div>
+          `;
+          box.querySelector('#btn-calc-bmi').addEventListener('click', () => {
+            const h = parseFloat(box.querySelector('#bmi-h').value);
+            const w = parseFloat(box.querySelector('#bmi-w').value);
+            if (h > 80 && w > 15) {
+              const bmi = (w / Math.pow(h / 100, 2)).toFixed(1);
+              numInput.value = bmi;
+              WeirdKit.sfx.tok(1.2);
+            } else {
+              showToast('请填正确的身高(cm)和体重(kg)');
+            }
+          });
+          return;
+        }
+
+        if (q.helper === 'hand') {
+          box.style.display = 'block';
+          box.innerHTML = `
+            <div>📏 <strong>身边没尺子？参照物速查：</strong>标准银行卡/身份证长 <code>8.56 cm</code>，普通 iPhone 长约 <code>14.7 cm</code>，Pro Max 约 <code>16.0 cm</code>，成年人手掌常见在 <code>16 ~ 20 cm</code>。</div>
+          `;
+          return;
+        }
+
+        if (q.helper === 'heart') {
+          box.style.display = 'block';
+          box.innerHTML = `
+            <div>🔍 <strong>点一下快速选你的心眼尺寸：</strong></div>
+            <div class="preset-chips">
+              <button type="button" class="preset-chip" data-v="0.5" data-n="针尖那么大">🪡 针尖 (0.5mm)</button>
+              <button type="button" class="preset-chip" data-v="4" data-n="绿豆大小">🫘 绿豆 (4mm)</button>
+              <button type="button" class="preset-chip" data-v="25" data-n="硬币大小">🪙 硬币 (25mm)</button>
+              <button type="button" class="preset-chip" data-v="180" data-n="洗脸盆那么大">🥣 脸盆 (180mm)</button>
+              <button type="button" class="preset-chip" data-v="9999" data-n="太平洋那么宽广">🌊 太平洋 (9999mm)</button>
+            </div>
+          `;
+          box.querySelectorAll('.preset-chip').forEach((chip) => {
+            chip.addEventListener('click', () => {
+              WeirdKit.sfx.tok(1.15);
+              numInput.value = chip.dataset.v;
+              document.getElementById('answer-note-input').value = chip.dataset.n;
+            });
+          });
+          return;
+        }
+
+        box.style.display = 'none';
+        box.innerHTML = '';
+      }
+
+      function startRound() {
+        updateScoreboard();
+        const q = activeDeck[roundIdx];
+        document.getElementById('play-q-cat').textContent = q.cat || '🎲 脑洞比拼';
+        document.getElementById('play-q-title').textContent = `${roundIdx + 1}. ${q.title}`;
+        document.getElementById('play-q-hint').textContent = q.hint || '';
+
+        document.getElementById('reveal-panel').style.display = 'none';
+        document.getElementById('direct-judge-panel').style.display = 'none';
+        document.getElementById('turn-input-panel').style.display = 'block';
+
+        renderHelperWidget(q);
+
+        if (gameMode === 'remote_guest') {
+          turnStep = 2; // Guest directly answers to reveal Host's pre-filled answer
+        } else {
+          turnStep = 1;
+        }
+        prepareTurnUI();
+      }
+
+      function prepareTurnUI() {
+        const q = activeDeck[roundIdx];
+        const isP1 = turnStep === 1;
+        const activePlayer = isP1 ? p1 : p2;
+
+        document.getElementById('turn-avatar').innerHTML = WeirdKit.faceSVG(activePlayer.mood, isP1 ? '#FFF1B8' : '#FFDAD3', 38);
+
+        if (gameMode === 'local') {
+          document.getElementById('turn-prompt-text').textContent = isP1
+            ? `先请「${p1.name}」偷偷填写（${p2.name} 别偷看！）`
+            : `🔒 ${p1.name} 已密封！现在轮到「${p2.name}」填写`;
+          document.getElementById('btn-submit-turn').textContent = isP1
+            ? `🙈 填好了，遮住传给 ${p2.name}`
+            : '🎴 3、2、1 同时亮牌比大小！';
+        } else if (gameMode === 'remote_host') {
+          document.getElementById('turn-prompt-text').textContent = `填写你（${p1.name}）的底牌数据`;
+          document.getElementById('btn-submit-turn').textContent = roundIdx < activeDeck.length - 1
+            ? '🔒 封存这题，下一题 →'
+            : '✨ 全部封存完毕，生成挑战链接！';
+        } else {
+          document.getElementById('turn-prompt-text').textContent = `「${p1.name}」已封存底牌！填上你的数字立刻开奖`;
+          document.getElementById('btn-submit-turn').textContent = '🎴 翻开看 Ta 填了多少！';
+        }
+
+        // Toggle numeric vs late-night selector
+        const isNight = q.type === 'night';
+        document.getElementById('numeric-input-wrap').style.display = isNight ? 'none' : 'flex';
+        document.getElementById('night-select-wrap').style.display = isNight ? 'flex' : 'none';
+        document.getElementById('answer-unit-label').textContent = q.unit || '';
+
+        const numInput = document.getElementById('answer-num-input');
+        numInput.value = '';
+        numInput.min = q.lowerWins ? '1' : '0';
+        document.getElementById('answer-night-select').value = '24';
+
+        const noteInput = document.getElementById('answer-note-input');
+        noteInput.value = '';
+        noteInput.placeholder = q.noteHint || '可选悄悄话备注（翻牌时一起亮出）';
+
+        // Direct palm-to-palm override button in local mode for Q3!
+        const palmBtn = document.getElementById('btn-palm-override');
+        palmBtn.style.display = (gameMode === 'local' && q.helper === 'hand') ? 'inline-flex' : 'none';
+      }
+
+      function readCurrentAnswer(q) {
+        const note = document.getElementById('answer-note-input').value.trim();
+        if (q.type === 'night') {
+          const val = Number(document.getElementById('answer-night-select').value);
+          return { val, display: formatDisplay(q, val), note };
+        }
+        const raw = document.getElementById('answer-num-input').value.trim();
+        if (raw === '' || isNaN(Number(raw))) return null;
+        const val = Number(raw);
+        if (q.lowerWins && val < 1) {
+          showToast('考试名次至少从第 1 名开始填哦！');
+          return 'INVALID';
+        }
+        return { val, display: formatDisplay(q, val), note };
+      }
+
+      document.getElementById('btn-palm-override').addEventListener('click', () => {
+        WeirdKit.sfx.pop();
+        document.getElementById('turn-input-panel').style.display = 'none';
+        const panel = document.getElementById('direct-judge-panel');
+        panel.style.display = 'block';
+        document.getElementById('judge-p1-win').textContent = `🖐️ ${p1.name} 的手更大`;
+        document.getElementById('judge-p2-win').textContent = `🖐️ ${p2.name} 的手更大`;
+      });
+
+      function finishDirectPalmJudge(winner) {
+        const q = activeDeck[roundIdx];
+        const a1 = { val: winner === 1 ? 20 : 18, display: winner === 1 ? '手掌更大 🖐️' : (winner === 0 ? '一模一样 🖐️' : '手掌略小 🤚'), note: '现场手贴手实测' };
+        const a2 = { val: winner === 2 ? 20 : 18, display: winner === 2 ? '手掌更大 🖐️' : (winner === 0 ? '一模一样 🖐️' : '手掌略小 🤚'), note: '现场手贴手实测' };
+        if (winner === 0) { a1.val = 19; a2.val = 19; }
+        document.getElementById('direct-judge-panel').style.display = 'none';
+        showRoundReveal(q, a1, a2, winner);
+      }
+
+      document.getElementById('judge-p1-win').addEventListener('click', () => finishDirectPalmJudge(1));
+      document.getElementById('judge-tie').addEventListener('click', () => finishDirectPalmJudge(0));
+      document.getElementById('judge-p2-win').addEventListener('click', () => finishDirectPalmJudge(2));
+
+      document.getElementById('btn-submit-turn').addEventListener('click', () => {
+        const q = activeDeck[roundIdx];
+        const ans = readCurrentAnswer(q);
+        if (ans === 'INVALID') return;
+        if (!ans) {
+          showToast('先填一个数字再密封哦！');
+          return;
+        }
+
+        if (gameMode === 'local') {
+          if (turnStep === 1) {
+            tempP1Ans = ans;
+            turnStep = 2;
+            WeirdKit.sfx.tok(1.15);
+            prepareTurnUI();
+          } else {
+            const winner = judgeWinner(q, tempP1Ans.val, ans.val);
+            showRoundReveal(q, tempP1Ans, ans, winner);
+          }
+          return;
+        }
+
+        if (gameMode === 'remote_host') {
+          records.push({ q, a1: ans });
+          WeirdKit.sfx.tok(1.1);
+          if (roundIdx < activeDeck.length - 1) {
+            roundIdx++;
+            startRound();
+          } else {
+            generateHostShareLink();
+          }
+          return;
+        }
+
+        if (gameMode === 'remote_guest') {
+          const hostAns = activeDeck[roundIdx]._hostAns;
+          const winner = judgeWinner(q, hostAns.val, ans.val);
+          showRoundReveal(q, hostAns, ans, winner);
+        }
+      });
+
+      function showRoundReveal(q, a1, a2, winner) {
+        records.push({ q, a1, a2, winner });
+        updateScoreboard();
+
+        document.getElementById('turn-input-panel').style.display = 'none';
+        document.getElementById('play-helper').style.display = 'none';
+
+        if (winner === 0) WeirdKit.sfx.pop(1.3);
+        else WeirdKit.sfx.win();
+
+        const arena = document.getElementById('duel-arena-cards');
+        const c1Class = winner === 1 ? 'flip-card winner' : (winner === 0 ? 'flip-card tie' : 'flip-card');
+        const c2Class = winner === 2 ? 'flip-card winner' : (winner === 0 ? 'flip-card tie' : 'flip-card');
+
+        const badge1 = winner === 1 ? '<span class="crown-tag">👑 本局胜出</span>' : (winner === 0 ? '<span class="crown-tag">🤝 神奇平局</span>' : '');
+        const badge2 = winner === 2 ? '<span class="crown-tag">👑 本局胜出</span>' : (winner === 0 ? '<span class="crown-tag">🤝 神奇平局</span>' : '');
+
+        arena.innerHTML = `
+          <div class="${c1Class}">
+            ${badge1}
+            <div style="display:flex;justify-content:center;align-items:center;gap:6px;font-weight:800;font-size:14px;">
+              ${WeirdKit.faceSVG(p1.mood, '#FFFDF9', 28)}
+              <span>${escapeHtml(p1.name)}</span>
+            </div>
+            <div class="reveal-val">${escapeHtml(a1.display)}</div>
+            ${a1.note ? `<span class="reveal-note">「${escapeHtml(a1.note)}」</span>` : ''}
+          </div>
+
+          <div class="${c2Class}">
+            ${badge2}
+            <div style="display:flex;justify-content:center;align-items:center;gap:6px;font-weight:800;font-size:14px;">
+              ${WeirdKit.faceSVG(p2.mood, '#FFFDF9', 28)}
+              <span>${escapeHtml(p2.name)}</span>
+            </div>
+            <div class="reveal-val">${escapeHtml(a2.display)}</div>
+            ${a2.note ? `<span class="reveal-note">「${escapeHtml(a2.note)}」</span>` : ''}
+          </div>
+        `;
+
+        document.getElementById('followup-text').innerHTML = `<strong>💬 冷幽默追问：</strong>${escapeHtml(q.followup || '互相展开聊聊背后的故事吧！')}`;
+        const nextBtn = document.getElementById('btn-next-round');
+        nextBtn.textContent = roundIdx < activeDeck.length - 1 ? '下一题 →' : '📜 查看双人脑洞比拼鉴定书！';
+        document.getElementById('reveal-panel').style.display = 'block';
+      }
+
+      document.getElementById('btn-next-round').addEventListener('click', () => {
+        WeirdKit.sfx.tok();
+        if (roundIdx < activeDeck.length - 1) {
+          roundIdx++;
+          startRound();
+        } else {
+          renderCertificate();
+        }
+      });
+
+      /* ---------- Remote Async Link Generation ---------- */
+      function generateHostShareLink() {
+        WeirdKit.sfx.win();
+        const compactItems = records.map((r) => {
+          const item = { id: r.q.id, v: r.a1.val };
+          if (r.a1.note) item.n = r.a1.note;
+          if (r.q.isCustom) {
+            item.ct = r.q.title;
+            item.cu = r.q.unit;
+          }
+          return item;
+        });
+
+        const payload = {
+          p1: p1,
+          items: compactItems
+        };
+        const baseUrl = window.location.origin + window.location.pathname;
+        const fullUrl = `${baseUrl}#duel=${encodePayload(payload)}`;
+
+        document.getElementById('share-done-face').innerHTML = WeirdKit.faceSVG(p1.mood, '#FFDAD3', 72);
+        document.getElementById('generated-duel-url').textContent = fullUrl;
+        switchScreen('screen-share-link');
+
+        document.getElementById('btn-copy-duel-url').onclick = () => {
+          const shareText = `💌 我在【恋爱怪题比大小】偷偷填好了 ${records.length} 道奇葩题的底牌，点进来填完你的就能现场翻牌看谁大：\n${fullUrl}`;
+          navigator.clipboard.writeText(shareText).then(() => {
+            WeirdKit.sfx.pop(1.2);
+            showToast('✨ 挑战文案+链接已复制，快去微信粘贴给 Ta！');
+          });
+        };
+      }
+
+      document.getElementById('btn-back-setup-from-share').addEventListener('click', () => {
+        window.location.hash = '';
+        switchScreen('screen-setup');
+      });
+
+      /* ---------- Final Dual Certificate & PNG Exporter ---------- */
+      function computeCoupleTitle() {
+        const s1 = records.filter((r) => r.winner === 1).length;
+        const s2 = records.filter((r) => r.winner === 2).length;
+        const ties = records.filter((r) => r.winner === 0).length;
+
+        const findRec = (id) => records.find((r) => r.q.id === id);
+        const aiRec = findRec('q13');
+        const snackRec = findRec('q15');
+        const dramaRec = findRec('q12');
+
+        if (ties >= 3) return '灵魂镜像级 · 奇葩默契双胞胎';
+        if (aiRec && Math.max(aiRec.a1.val, aiRec.a2.val) >= 27) return '凌晨三点薅 AI 羊毛的赛博夜猫子组合';
+        if (snackRec && (snackRec.a1.val + snackRec.a2.val) >= 500) return '好想来 & 赵一鸣荣誉股东情侣档';
+        if (dramaRec && Math.max(dramaRec.a1.val, dramaRec.a2.val) >= 80) return '表面正经人类 · 背地红果短剧十级学者';
+        if (Math.abs(s1 - s2) <= 1) return '棋逢对手的人类早期互怼观察样本';
+        return s1 > s2 ? `「${p1.name}」全面碾压型降维打击组合` : `「${p2.name}」深藏不露型反杀大魔王组合`;
+      }
+
+      function renderCertificate() {
+        WeirdKit.sfx.win();
+        switchScreen('screen-result');
+
+        const s1 = records.filter((r) => r.winner === 1).length;
+        const s2 = records.filter((r) => r.winner === 2).length;
+        const ties = records.filter((r) => r.winner === 0).length;
+
+        const d = new Date();
+        document.getElementById('cert-date').textContent = `NO.${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+
+        document.getElementById('cert-players-header').innerHTML = `
+          <div style="display:inline-flex;align-items:center;gap:6px;background:#FFF1B8;border:2px solid #1E1D1B;border-radius:999px;padding:4px 14px;font-weight:900;">
+            ${WeirdKit.faceSVG(p1.mood, '#FFFDF9', 28)} ${escapeHtml(p1.name)}（${s1} 胜）
+          </div>
+          <span style="font-weight:900;">⚡ VS ⚡</span>
+          <div style="display:inline-flex;align-items:center;gap:6px;background:#FFDAD3;border:2px solid #1E1D1B;border-radius:999px;padding:4px 14px;font-weight:900;">
+            ${WeirdKit.faceSVG(p2.mood, '#FFFDF9', 28)} ${escapeHtml(p2.name)}（${s2} 胜）
+          </div>
+          ${ties > 0 ? `<span style="font-size:12.5px;font-weight:800;color:#57534E;">（另有 ${ties} 题神同步打平）</span>` : ''}
+        `;
+
+        const title = computeCoupleTitle();
+        document.getElementById('cert-couple-title').textContent = `🏆 鉴定称号：【${title}】`;
+        document.getElementById('cert-summary-desc').textContent =
+          `经过 ${records.length} 道毫无正经科研依据的怪题比大小，${p1.name} 赢下 ${s1} 局，${p2.name} 赢下 ${s2} 局，平局 ${ties} 局。建议输掉局数更多的那位下次主动请逛一次赵一鸣或好想来。`;
+
+        // Build 3 Fun Highlights from actual answers
+        const highlights = [];
+        records.forEach((r) => {
+          if (r.q.id === 'q15' && (r.a1.val > 0 || r.a2.val > 0)) {
+            const who = r.a1.val >= r.a2.val ? p1.name : p2.name;
+            highlights.push(`🍬 <strong>零食统治力：</strong>${escapeHtml(who)} 坐拥 ${Math.max(r.a1.val, r.a2.val)} 零食积分，封为仓鼠队长。`);
+          }
+          if (r.q.id === 'q13' && Math.max(r.a1.val, r.a2.val) >= 24) {
+            const who = r.a1.val >= r.a2.val ? p1.name : p2.name;
+            const disp = r.a1.val >= r.a2.val ? r.a1.display : r.a2.display;
+            highlights.push(`🤖 <strong>AI 省钱肝帝：</strong>${escapeHtml(who)} 曾为了省 AI 额度熬到 ${escapeHtml(disp)}。`);
+          }
+          if (r.q.id === 'q14' && (r.a1.val > 0 || r.a2.val > 0)) {
+            highlights.push(`🎧 <strong>耳机失踪案：</strong>你们俩最近一年加起来一共丢了 ${r.a1.val + r.a2.val} 次耳机！`);
+          }
+          if (r.q.id === 'q5' && Math.max(r.a1.val, r.a2.val) > 0) {
+            const who = r.a1.val >= r.a2.val ? p1.name : p2.name;
+            highlights.push(`💗 <strong>深情忍者奖：</strong>${escapeHtml(who)} 创下过长达 ${Math.max(r.a1.val, r.a2.val)} 个月的暗恋纪录。`);
+          }
+        });
+        if (ties > 0) {
+          highlights.unshift(`🤝 <strong>离谱默契度：</strong>你们居然在 ${ties} 道怪题上填出了完全一样的数字！`);
+        }
+        while (highlights.length < 3 && records[highlights.length]) {
+          const r = records[highlights.length];
+          const winName = r.winner === 1 ? p1.name : (r.winner === 2 ? p2.name : '双方打平');
+          highlights.push(`📌 <strong>${escapeHtml(r.q.cat)}：</strong>「${escapeHtml(r.q.title.slice(0, 12))}…」由 ${escapeHtml(winName)} 拿下！`);
+        }
+
+        document.getElementById('cert-highlights').innerHTML = highlights.slice(0, 3)
+          .map((h) => `<div class="hl-item">${h}</div>`).join('');
+
+        // Full Recap Table
+        let tableHtml = `
+          <thead>
+            <tr>
+              <th>题目</th>
+              <th>${escapeHtml(p1.name)}</th>
+              <th>${escapeHtml(p2.name)}</th>
+            </tr>
+          </thead>
+          <tbody>
+        `;
+        records.forEach((r, i) => {
+          const n1 = r.a1.note ? ` <span style="color:#78716C;">(${escapeHtml(r.a1.note)})</span>` : '';
+          const n2 = r.a2.note ? ` <span style="color:#78716C;">(${escapeHtml(r.a2.note)})</span>` : '';
+          tableHtml += `
+            <tr>
+              <td>${i + 1}. ${escapeHtml(r.q.title)}</td>
+              <td class="${r.winner === 1 ? 'win-cell' : ''}">${r.winner === 1 ? '👑 ' : ''}${escapeHtml(r.a1.display)}${n1}</td>
+              <td class="${r.winner === 2 ? 'win-cell' : ''}">${r.winner === 2 ? '👑 ' : ''}${escapeHtml(r.a2.display)}${n2}</td>
+            </tr>
+          `;
+        });
+        tableHtml += `</tbody>`;
+        document.getElementById('recap-table').innerHTML = tableHtml;
+      }
+
+      /* Share Result Receipt Link (#result=...) */
+      document.getElementById('btn-share-result-link').addEventListener('click', () => {
+        const payload = {
+          p1, p2,
+          recs: records.map((r) => ({
+            id: r.q.id,
+            ct: r.q.isCustom ? r.q.title : undefined,
+            cu: r.q.isCustom ? r.q.unit : undefined,
+            a1: r.a1,
+            a2: r.a2,
+            w: r.winner
+          }))
+        };
+        const url = `${window.location.origin}${window.location.pathname}#result=${encodePayload(payload)}`;
+        const msg = `🏆 我们的【恋爱怪题比大小】双人鉴定书出炉啦！点开查看全部底牌对照：\n${url}`;
+        navigator.clipboard.writeText(msg).then(() => {
+          WeirdKit.sfx.pop(1.2);
+          showToast('📤 战报回执链接已复制，快发回给对方看！');
+        });
+      });
+
+      /* Export Long PNG Certificate Image via Canvas */
+      document.getElementById('btn-download-cert').addEventListener('click', () => {
+        WeirdKit.sfx.tok(1.1);
+        const W = 720;
+        const rowH = 34;
+        const H = 290 + records.length * rowH + 50;
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext('2d');
+
+        // Paper background
+        ctx.fillStyle = '#FAF8F3';
+        ctx.fillRect(0, 0, W, H);
+
+        // Card frame
+        ctx.fillStyle = '#FFFDF9';
+        ctx.strokeStyle = '#1E1D1B';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(24, 24, W - 48, H - 48, 22);
+        ctx.fill();
+        ctx.stroke();
+
+        // Stamp & Title
+        ctx.fillStyle = '#E11D48';
+        ctx.font = '800 14px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText('💕 怪想法游乐场 · 恋爱怪题比大小鉴定书', 52, 66);
+
+        ctx.fillStyle = '#1E1D1B';
+        ctx.font = '900 23px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(`【${computeCoupleTitle()}】`, 48, 106);
+
+        const s1 = records.filter((r) => r.winner === 1).length;
+        const s2 = records.filter((r) => r.winner === 2).length;
+        const ties = records.filter((r) => r.winner === 0).length;
+
+        ctx.fillStyle = '#FFF1B8';
+        ctx.fillRect(52, 126, W - 104, 44);
+        ctx.strokeRect(52, 126, W - 104, 44);
+        ctx.fillStyle = '#1E1D1B';
+        ctx.font = '800 16px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(`${p1.name} (${s1}胜)   ⚡ VS ⚡   ${p2.name} (${s2}胜)   ·   平局 ${ties} 题`, 72, 154);
+
+        // Table Header
+        let y = 212;
+        ctx.font = '800 14px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillStyle = '#6B665E';
+        ctx.fillText('比拼题目', 52, y);
+        ctx.fillText(p1.name, 420, y);
+        ctx.fillText(p2.name, 555, y);
+
+        y += 14;
+        ctx.strokeStyle = '#DFDAD0';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(52, y);
+        ctx.lineTo(W - 52, y);
+        ctx.stroke();
+
+        records.forEach((r, idx) => {
+          y += rowH;
+          ctx.fillStyle = '#1E1D1B';
+          ctx.font = '600 13.5px -apple-system, "PingFang SC", sans-serif';
+          const qShort = r.q.title.length > 22 ? r.q.title.slice(0, 22) + '…' : r.q.title;
+          ctx.fillText(`${idx + 1}. ${qShort}`, 52, y);
+
+          ctx.font = r.winner === 1 ? '900 13.5px -apple-system, "PingFang SC", sans-serif' : '500 13.5px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillStyle = r.winner === 1 ? '#B45309' : '#1E1D1B';
+          ctx.fillText((r.winner === 1 ? '👑 ' : '') + r.a1.display, 420, y);
+
+          ctx.font = r.winner === 2 ? '900 13.5px -apple-system, "PingFang SC", sans-serif' : '500 13.5px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillStyle = r.winner === 2 ? '#BE123C' : '#1E1D1B';
+          ctx.fillText((r.winner === 2 ? '👑 ' : '') + r.a2.display, 555, y);
+        });
+
+        const link = document.createElement('a');
+        link.download = `恋爱怪题比大小鉴定书-${p1.name}vs${p2.name}.png`;
+        link.href = c.toDataURL('image/png');
+        link.click();
+        showToast('🖼️ 鉴定书长图已保存！');
+      });
+
+      document.getElementById('btn-play-again').addEventListener('click', () => {
+        window.location.hash = '';
+        WeirdKit.sfx.tok();
+        switchScreen('screen-setup');
+      });
+
+      /* ---------- Check Incoming Hash (#duel=... or #result=...) ---------- */
+      function checkUrlHash() {
+        const h = window.location.hash || '';
+        if (h.startsWith('#duel=')) {
+          try {
+            const data = decodePayload(h.slice(6));
+            p1 = data.p1 || { name: '发起人', mood: 'smug' };
+            activeDeck = [];
+            (data.items || []).forEach((it) => {
+              let q = BASE_QUESTIONS.find((bq) => bq.id === it.id);
+              if (!q && it.ct) {
+                q = {
+                  id: it.id, core: false, isCustom: true, cat: '✨ 自定义脑洞',
+                  title: it.ct, unit: it.cu || '分',
+                  hint: '数字更大的一方获胜！',
+                  followup: '自创题胜出者可以提一个小要求！'
+                };
+              }
+              if (q) {
+                const copy = Object.assign({}, q);
+                copy._hostAns = {
+                  val: it.v,
+                  display: formatDisplay(copy, it.v),
+                  note: it.n || ''
+                };
+                activeDeck.push(copy);
+              }
+            });
+
+            if (activeDeck.length > 0) {
+              gameMode = 'remote_guest';
+              document.getElementById('remote-host-face').innerHTML = WeirdKit.faceSVG(p1.mood, '#FFF1B8', 74);
+              document.getElementById('remote-welcome-title').textContent = `「${p1.name}」向你发起了 ${activeDeck.length} 道怪题比大小！`;
+              renderAvatarStrip('guest-avatars', p2.mood, (m) => { p2.mood = m; });
+              switchScreen('screen-remote-welcome');
+
+              document.getElementById('btn-accept-duel').onclick = () => {
+                p2.name = document.getElementById('guest-name-input').value.trim() || '应战选手';
+                roundIdx = 0;
+                records = [];
+                WeirdKit.sfx.pop(1.15);
+                switchScreen('screen-play');
+                startRound();
+              };
+            }
+          } catch (_) {
+            showToast('挑战链接解析失败，已进入新对局');
+          }
+        } else if (h.startsWith('#result=')) {
+          try {
+            const data = decodePayload(h.slice(8));
+            p1 = data.p1;
+            p2 = data.p2;
+            records = (data.recs || []).map((r) => {
+              let q = BASE_QUESTIONS.find((bq) => bq.id === r.id);
+              if (!q) q = { id: r.id, cat: '✨ 自定义', title: r.ct || '自定义怪题', unit: r.cu || '' };
+              return { q, a1: r.a1, a2: r.a2, winner: r.w };
+            });
+            if (records.length > 0) renderCertificate();
+          } catch (_) {}
+        }
+      }
+
+      WeirdKit.mountMiniNav({
+        num: '04',
+        title: '恋爱怪题比大小',
+        onReset: () => {
+          window.location.hash = '';
+          switchScreen('screen-setup');
+        }
+      });
+
+      initSetup();
+      checkUrlHash();
+    })();
+  </script>
+</body>
+</html>

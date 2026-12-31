@@ -118,6 +118,28 @@
 
   /* ---------- Hand-drawn SVG Illustrations for Playable Cards ---------- */
   function getCardIllustration(kind) {
+    if (kind === 'loveduel') {
+      return `<svg width="210" height="126" viewBox="0 0 210 126" aria-hidden="true">
+        <!-- Left card -->
+        <g transform="rotate(-7 58 72)">
+          <rect x="36" y="42" width="46" height="62" rx="8" fill="#FFF1B8" stroke="#1E1D1B" stroke-width="2.6"/>
+          <text x="59" y="75" text-anchor="middle" font-size="20" font-weight="900" fill="#1E1D1B">?</text>
+          <circle cx="51" cy="92" r="1.8" fill="#1E1D1B"/><circle cx="67" cy="92" r="1.8" fill="#1E1D1B"/>
+        </g>
+        <!-- Floating Heart VS -->
+        <g class="illo-duel-heart">
+          <path d="M105 48 C105 48, 89 37, 89 27 C89 21, 95 18, 100 21 C103 23, 105 26, 105 26 C105 26, 107 23, 110 21 C115 18, 121 21, 121 27 C121 37, 105 48, 105 48 Z"
+                fill="#FF8FA3" stroke="#1E1D1B" stroke-width="2.4" stroke-linejoin="round"/>
+        </g>
+        <text x="105" y="78" text-anchor="middle" font-family="monospace" font-size="13" font-weight="900" fill="#1E1D1B">VS</text>
+        <!-- Right card -->
+        <g class="illo-duel-card-r" transform="rotate(6 152 72)">
+          <rect x="128" y="42" width="46" height="62" rx="8" fill="#FFFDF9" stroke="#1E1D1B" stroke-width="2.6"/>
+          <text x="151" y="74" text-anchor="middle" font-size="18" font-weight="900" fill="#E11D48">99</text>
+          <path d="M144 91 Q151 96 158 91" stroke="#1E1D1B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        </g>
+      </svg>`;
+    }
     if (kind === 'blocks') {
       return `<svg width="210" height="126" viewBox="0 0 210 126" aria-hidden="true">
         <!-- Wooden tray hint -->
