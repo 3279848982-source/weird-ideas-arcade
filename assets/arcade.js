@@ -118,6 +118,16 @@
 
   /* ---------- Hand-drawn SVG Illustrations for Playable Cards ---------- */
   function getCardIllustration(kind) {
+    if (kind === 'countdown') {
+      return `<svg width="210" height="126" viewBox="0 0 210 126" aria-hidden="true" stroke="#241538" stroke-width="3" stroke-linejoin="round">
+        <rect x="24" y="9" width="162" height="105" rx="17" fill="#30205b"/>
+        <path d="M76 18v14m0 15v14M54 40h14m16 0h14M60 24l10 10m12 12 10 10M60 56l10-10m12-12 10-10" stroke="#ffdc63" stroke-width="5"/>
+        <path d="M131 30v12m0 13v12m-19-19h12m14 0h12m-32-13 8 8m10 10 8 8m-26 0 8-8m10-10 8-8" stroke="#ff759e" stroke-width="4"/>
+        <path fill="#58cfd6" d="M30 110V86h10V74h21v12h10v24zm109 0V86h10V74h21v12h10v24z"/>
+        <path fill="#ff6689" d="M71 114V81h9V69h13V57h24v12h13v12h9v33z"/>
+        <path fill="#ffd46a" d="M68 87h74v15H68z"/>
+      </svg>`;
+    }
     if (kind === 'siddhartha') {
       return `<svg width="210" height="126" viewBox="0 0 210 126" aria-hidden="true">
         <!-- Narrow road & cracked right guardrail -->

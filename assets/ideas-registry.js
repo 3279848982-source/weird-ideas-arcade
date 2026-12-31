@@ -6,6 +6,14 @@
    ========================================================================== */
 window.ARCADE_IDEAS = [
   {
+    id: 'countdown', num: '08', path: 'ideas/countdown/index.html',
+    accent: '#E5D9FF', tag: '🎆 限时突围', tagEn: '🎆 Crowd Rush',
+    title: '跨年', titleEn: 'Midnight Rush',
+    desc: '离零点还剩 10 秒。左一肘，右一肘，挤进广场看烟花。慢一步，就只能看前排的后脑勺。',
+    descEn: 'Ten seconds till midnight. Elbow through twelve rows to see the fireworks or enjoy the back of someone’s head.',
+    duration: '10 秒 · 12 排人墙', durationEn: '10 sec · 12 rows', illustration: 'countdown'
+  },
+  {
     id: 'siddhartha',
     num: '06',
     path: 'ideas/siddhartha/index.html',
