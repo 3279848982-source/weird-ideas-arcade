@@ -430,6 +430,13 @@ button, input, textarea {
 .idea-card:hover .illo-duel-card-r {
   transform: translateY(-7px) rotate(7deg);
 }
+.illo-tarot-center {
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: 105px 68px;
+}
+.idea-card:hover .illo-tarot-center {
+  transform: translateY(-10px) scale(1.06);
+}
 
 .card-body {
   padding: 16px 18px 18px;

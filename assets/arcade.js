@@ -118,6 +118,21 @@
 
   /* ---------- Hand-drawn SVG Illustrations for Playable Cards ---------- */
   function getCardIllustration(kind) {
+    if (kind === 'tarot') {
+      return `<svg width="210" height="126" viewBox="0 0 210 126" aria-hidden="true">
+        <!-- Left & right fanned cards -->
+        <rect x="48" y="34" width="48" height="72" rx="7" transform="rotate(-14 72 70)" fill="#FFFDF9" stroke="#1E1D1B" stroke-width="2.5"/>
+        <rect x="114" y="34" width="48" height="72" rx="7" transform="rotate(14 138 70)" fill="#FFFDF9" stroke="#1E1D1B" stroke-width="2.5"/>
+        <!-- Center lifted tarot card -->
+        <g class="illo-tarot-center">
+          <rect x="80" y="24" width="50" height="76" rx="8" fill="#FFF1B8" stroke="#1E1D1B" stroke-width="2.8"/>
+          <circle cx="105" cy="56" r="13" fill="#FDE047" stroke="#1E1D1B" stroke-width="2.2"/>
+          <circle cx="101" cy="55" r="1.7" fill="#1E1D1B"/><circle cx="109" cy="55" r="1.7" fill="#1E1D1B"/>
+          <path d="M102 61 Q105 63 108 61" stroke="#1E1D1B" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M105 34 L107 38 L111 39 L107 40 L105 44 L103 40 L99 39 L103 38 Z" fill="#1E1D1B"/>
+        </g>
+      </svg>`;
+    }
     if (kind === 'loveduel') {
       return `<svg width="210" height="126" viewBox="0 0 210 126" aria-hidden="true">
         <!-- Left card -->

@@ -6,6 +6,21 @@
    ========================================================================== */
 window.ARCADE_IDEAS = [
   {
+    id: 'tarot-draw',
+    num: '05',
+    path: 'ideas/tarot-draw/index.html',
+    accent: '#E9E5FF',
+    tag: '🔮 直觉占卜',
+    tagEn: '🔮 Weird Tarot',
+    title: '直觉塔罗抽牌机',
+    titleEn: 'Deadpan Tarot Draw',
+    desc: '心里默念一个小纠结，凭直觉抽一张手绘塔罗牌（完整 22 张大阿卡纳正逆位），不说玄学黑话，只给大白话建议。',
+    descEn: 'Think of a tiny dilemma and draw from all 22 Major Arcana (upright & reversed) with deadpan human-language readings.',
+    duration: '单张 / 三牌阵',
+    durationEn: '1 or 3 Cards',
+    illustration: 'tarot'
+  },
+  {
     id: 'love-duel',
     num: '04',
     path: 'ideas/love-duel/index.html',

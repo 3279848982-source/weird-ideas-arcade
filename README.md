@@ -13,6 +13,7 @@ weird-ideas-arcade/
 │   ├── ideas-registry.js         # 已上线互动小网页清单（新增作品只需在这里加一项）
 │   └── arcade.js                 # 主页交互、中英切换、随手记孵化箱、一键生成 AI 施工指令
 └── ideas/
+    ├── tarot-draw/index.html     # #05 《直觉塔罗抽牌机》（22张大阿卡纳正逆位 + 单张/三牌阵 + 大白话解读）
     ├── love-duel/index.html      # #04 《恋爱怪题比大小》（17+6道怪题 + 同屏盲填翻牌 & 异地链接挑战 + 双人鉴定书）
     ├── cut-to-fit/index.html     # #01 《强行合群积木》（活积木 + 剪刀虚线裁切 + 边角料桶）
     ├── pluck-thoughts/index.html # #02 《凌晨三点拔杂念》（头顶拔除黑历史杂草 + 好梦开花）
