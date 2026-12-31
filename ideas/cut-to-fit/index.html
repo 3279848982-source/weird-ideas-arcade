@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>#01 强行合群积木 · Cut-to-Fit Blocks</title>
+  <style>
+    :root {
+      --paper: #FAF8F3;
+      --ink: #1E1D1B;
+      --ink-soft: #6B665E;
+      --wood-outer: #DFC9A3;
+      --wood-inner: #EFE3CA;
+      --wood-cell: #F7EFE0;
+      --butter: #FFF1B8;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--paper);
+      background-image: radial-gradient(#E3DDD1 1.1px, transparent 1.1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .stage-wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 68px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .level-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .lvl-dot {
+      border: 2px solid var(--ink);
+      background: #FFFDF9;
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lvl-dot.active {
+      background: var(--ink);
+      color: #FFFDF9;
+    }
+    .narrator-box {
+      background: #FFFDF9;
+      border: 2px solid var(--ink);
+      border-radius: 18px 22px 18px 20px;
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 10px 18px;
+      text-align: center;
+      max-width: 540px;
+      margin-bottom: 16px;
+    }
+    .narrator-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 3px;
+    }
+    .narrator-sub {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin: 0;
+      min-height: 19px;
+    }
+
+    /* Interactive Board SVG */
+    .game-board-card {
+      position: relative;
+      width: 100%;
+      max-width: 660px;
+      background: #FFFDF9;
+      border: 2.4px solid var(--ink);
+      border-radius: 24px 28px 22px 26px;
+      box-shadow: 5px 5px 0 var(--ink);
+      overflow: hidden;
+      touch-action: none;
+    }
+    #game-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none;
+    }
+    #game-svg.scissors-mode {
+      cursor: crosshair;
+    }
+
+    /* Bottom Tool Dock */
+    .tool-dock {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #FFFDF9;
+      border: 2.2px solid var(--ink);
+      border-radius: 255px 20px 225px 20px / 20px 225px 20px 255px;
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+    }
+    .tool-btn:hover {
+      transform: translate(-1px, -1.5px);
+      box-shadow: 4px 4.5px 0 var(--ink);
+    }
+    .tool-btn.active {
+      background: #FFDAD3;
+      transform: translate(1px, 1px);
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+    }
+    .tool-btn.hand-active {
+      background: var(--butter);
+    }
+    .tool-btn[hidden] {
+      display: none !important;
+    }
+
+    .seam-hit {
+      cursor: pointer;
+    }
+    .seam-visual {
+      transition: stroke-width 0.14s ease, stroke 0.14s ease;
+    }
+    .seam-group:hover .seam-visual {
+      stroke: #E11D48;
+      stroke-width: 4;
+    }
+
+    /* Win Modal Overlay inside card */
+    .win-banner {
+      position: absolute;
+      inset: 0;
+      background: rgba(250, 248, 243, 0.9);
+      backdrop-filter: blur(3px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 20;
+    }
+    .win-banner.show {
+      display: flex;
+      animation: fadePop 0.22s ease;
+    }
+    @keyframes fadePop {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap">
+    <div class="level-bar" id="level-bar"></div>
+
+    <div class="narrator-box">
+      <h1 class="narrator-title" id="lvl-title">第 1 关：天生合群</h1>
+      <p class="narrator-sub" id="lvl-dialogue">把下面的积木拖进木盘里填满就行。大家都长得刚刚好，真幸福。</p>
+    </div>
+
+    <div class="game-board-card">
+      <svg id="game-svg" viewBox="0 0 660 450" aria-label="积木拼图画布"></svg>
+
+      <div class="win-banner" id="win-banner">
+        <div id="win-face" style="margin-bottom:10px;"></div>
+        <h2 id="win-heading" style="margin:0 0 6px;font-size:22px;">严丝合缝！</h2>
+        <p id="win-comment" style="margin:0 0 18px;font-size:14px;color:#6B665E;max-width:340px;line-height:1.6;"></p>
+        <button type="button" class="tool-btn hand-active" id="btn-next-level">下一关 →</button>
+      </div>
+    </div>
+
+    <div class="tool-dock">
+      <button type="button" class="tool-btn hand-active" id="btn-mode-hand">✋ 抓起积木</button>
+      <button type="button" class="tool-btn" id="btn-mode-scissors">✂️ 拿起剪刀（点击积木虚线裁开）</button>
+      <button type="button" class="tool-btn" id="btn-hint">💡 悄悄提示</button>
+    </div>
+  </div>
+
+  <script src="../../assets/shared-kit.js"></script>
+  <script>
+    (function () {
+      const CELL = 56;
+      const svg = document.getElementById('game-svg');
+
+      const LEVELS = [
+        {
+          num: 1,
+          name: '第 1 关：天生合群',
+          intro: '把下面的积木拖进木盘填满。大家都长得符合标准，不需要修剪。',
+          hint: '不用动剪刀！左边粉色 L 块放左边，黄色两格放右上，绿色单格放右下角。',
+          winTitle: '非常和谐！',
+          winText: '没有人受伤的世界达成了。可惜下一关木盘没这么宽容……',
+          allowScissors: false,
+          cols: 3,
+          rows: 2,
+          pieces: [
+            { color: '#FFB4A2', x: 75, y: 275, mood: 'calm', cells: [[0,0],[1,0],[1,1]] },
+            { color: '#FFF1B8', x: 255, y: 295, mood: 'smug', cells: [[0,0],[0,1]] },
+            { color: '#DDF2E3', x: 430, y: 298, mood: 'calm', cells: [[0,0]] }
+          ]
+        },
+        {
+          num: 2,
+          name: '第 2 关：削足适履',
+          intro: '糟糕，那个大十字积木太有个性了塞不进去。快切换下方的「✂️ 剪刀」吧。',
+          hint: '切到「✂️ 拿起剪刀」点击粉色积木身上的虚线把它剪开，拼满 2×2 木盘后，把多余的边角料拖进右下角银色垃圾桶！',
+          winTitle: '修剪完毕！',
+          winText: '只要剪掉突出的棱角，再把多余的部分丢进垃圾桶，大家就能整整齐齐了呢。',
+          allowScissors: true,
+          cols: 2,
+          rows: 2,
+          pieces: [
+            { color: '#FFB4A2', x: 110, y: 255, mood: 'calm', cells: [[0,1],[1,0],[1,1],[1,2],[2,1]] },
+            { color: '#BDE0FE', x: 345, y: 295, mood: 'calm', cells: [[0,0]] }
+          ]
+        },
+        {
+          num: 3,
+          name: '第 3 关：标准模具',
+          intro: '木盘是标准的 3×2，但来的全是歪七扭八的家伙。大胆下剪刀吧，垃圾桶管够。',
+          hint: '3×2 一共需要 6 格，场上总共有 8 格积木。用剪刀把卡住的拐角剪开填满 6 格，剩下 2 格全部丢进右下角垃圾桶即可过关！',
+          winTitle: '合格出厂！',
+          winText: '恭喜毕业！所有奇形怪状的念头都已经被塞进标准格子里啦（除了垃圾桶里那两块）。',
+          allowScissors: true,
+          cols: 3,
+          rows: 2,
+          pieces: [
+            { color: '#FFD6A5', x: 58, y: 270, mood: 'calm', cells: [[0,0],[0,1],[1,1],[2,1]] },
+            { color: '#CAFFBF', x: 235, y: 280, mood: 'calm', cells: [[0,1],[1,0],[1,1],[1,2]] }
+          ]
+        }
+      ];
+
+      const BIN_RECT = { x: 536, y: 292, w: 92, h: 120 };
+      let currentLevelIdx = 0;
+      let mode = 'hand'; // 'hand' | 'scissors'
+      let pieces = [];
+      let nextId = 1;
+      let dragState = null;
+      let cutDrag = null; // swipe-to-cut line {x1,y1,x2,y2}
+      let binCount = 0;
+
+      const QUIPS_SCISSORS_ON = [
+        '积木们开始冒冷汗了：「等一下，有话好商量……」',
+        '剪刀已就位！点击或划过积木身上的虚线即可咔嚓一刀。'
+      ];
+      const QUIPS_SNIP = [
+        '「痛痛痛！我少了一块！」',
+        '「原来合群就是这种凉飕飕的感觉……」',
+        '「咔嚓——棱角已被物理磨平。」',
+        '「分成两半之后，好像确实好塞多了？」'
+      ];
+      const QUIPS_TRASH = [
+        '垃圾桶：「嗝。又是多余的个性。」',
+        '被丢掉的边角料在桶里小声叹了口气。',
+        '垃圾桶：「放心，我这里装的都是放不进格子的家伙。」'
+      ];
+
+      function say(text) {
+        document.getElementById('lvl-dialogue').textContent = text;
+      }
+
+      function getTrayGeom() {
+        const lvl = LEVELS[currentLevelIdx];
+        const w = lvl.cols * CELL;
+        const h = lvl.rows * CELL;
+        const x = Math.round((660 - w) / 2);
+        const y = 46;
+        return { x, y, w, h, cols: lvl.cols, rows: lvl.rows };
+      }
+
+      function loadLevel(idx) {
+        currentLevelIdx = idx;
+        const lvl = LEVELS[idx];
+        mode = 'hand';
+        binCount = 0;
+        nextId = 1;
+
+        pieces = lvl.pieces.map((p) => ({
+          id: nextId++,
+          color: p.color,
+          x: p.x,
+          y: p.y,
+          mood: p.mood || 'calm',
+          placed: false,
+          gridR: -1,
+          gridC: -1,
+          trashed: false,
+          cells: p.cells.map(([r, c]) => ({ r, c }))
+        }));
+
+        document.getElementById('lvl-title').textContent = lvl.name;
+        say(lvl.intro);
+        document.getElementById('win-banner').classList.remove('show');
+
+        const sciBtn = document.getElementById('btn-mode-scissors');
+        sciBtn.hidden = !lvl.allowScissors;
+        setMode('hand', true);
+        renderLevelDots();
+        renderBoard();
+      }
+
+      function renderLevelDots() {
+        const bar = document.getElementById('level-bar');
+        bar.innerHTML = '';
+        LEVELS.forEach((l, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'lvl-dot' + (i === currentLevelIdx ? ' active' : '');
+          b.textContent = `关卡 ${l.num}`;
+          b.addEventListener('click', () => {
+            WeirdKit.sfx.tok();
+            loadLevel(i);
+          });
+          bar.appendChild(b);
+        });
+      }
+
+      function setMode(nextMode, silent) {
+        mode = nextMode;
+        document.getElementById('btn-mode-hand').classList.toggle('hand-active', mode === 'hand');
+        document.getElementById('btn-mode-scissors').classList.toggle('active', mode === 'scissors');
+        svg.classList.toggle('scissors-mode', mode === 'scissors');
+
+        pieces.forEach((p) => {
+          if (p.trashed) return;
+          if (mode === 'scissors' && p.cells.length > 1) p.mood = 'sweat';
+          else if (p.placed) p.mood = 'smug';
+          else if (p.mood === 'sweat') p.mood = 'calm';
+        });
+
+        if (!silent) {
+          WeirdKit.sfx.tok(mode === 'scissors' ? 1.35 : 0.95);
+          if (mode === 'scissors') {
+            say(QUIPS_SCISSORS_ON[Math.floor(Math.random() * QUIPS_SCISSORS_ON.length)]);
+          }
+        }
+        renderBoard();
+      }
+
+      /* Normalize piece cells so min r and min c start at 0, adjusting x/y cleanly */
+      function normalizePiece(piece) {
+        const minR = Math.min(...piece.cells.map((c) => c.r));
+        const minC = Math.min(...piece.cells.map((c) => c.c));
+        piece.cells = piece.cells.map((c) => ({ r: c.r - minR, c: c.c - minC }));
+        piece.x += minC * CELL;
+        piece.y += minR * CELL;
+      }
+
+      /* Connected components after removing seam between cellA & cellB (or all seams cut by a line) */
+      function splitPieceAlongEdge(piece, edgeKeySet) {
+        if (piece.cells.length <= 1) return false;
+        const keyOf = (r, c) => `${r},${c}`;
+        const cellMap = new Map();
+        piece.cells.forEach((c) => cellMap.set(keyOf(c.r, c.c), c));
+
+        const visited = new Set();
+        const components = [];
+
+        piece.cells.forEach((start) => {
+          const sk = keyOf(start.r, start.c);
+          if (visited.has(sk)) return;
+          const comp = [];
+          const queue = [start];
+          visited.add(sk);
+          while (queue.length) {
+            const cur = queue.shift();
+            comp.push(cur);
+            [[0,1],[0,-1],[1,0],[-1,0]].forEach(([dr, dc]) => {
+              const nr = cur.r + dr;
+              const nc = cur.c + dc;
+              const nk = keyOf(nr, nc);
+              if (!cellMap.has(nk) || visited.has(nk)) return;
+              const eKey = [keyOf(cur.r, cur.c), nk].sort().join('|');
+              if (edgeKeySet.has(eKey)) return; // severed seam!
+              visited.add(nk);
+              queue.push(cellMap.get(nk));
+            });
+          }
+          components.push(comp);
+        });
+
+        if (components.length <= 1) return false;
+
+        // Replace original piece with split child pieces
+        pieces = pieces.filter((p) => p.id !== piece.id);
+        components.forEach((comp, idx) => {
+          const angle = (idx / components.length) * Math.PI * 2;
+          const child = {
+            id: nextId++,
+            color: piece.color,
+            x: piece.x + Math.cos(angle) * 9,
+            y: piece.y + Math.sin(angle) * 9,
+            mood: 'shock',
+            placed: false,
+            gridR: -1,
+            gridC: -1,
+            trashed: false,
+            cells: comp.map((c) => ({ r: c.r, c: c.c }))
+          };
+          normalizePiece(child);
+          pieces.push(child);
+        });
+
+        WeirdKit.sfx.snip();
+        say(QUIPS_SNIP[Math.floor(Math.random() * QUIPS_SNIP.length)]);
+        renderBoard();
+        checkWin();
+        return true;
+      }
+
+      /* Build Tray Grid Occupancy Map (ignoring optional pieceId) */
+      function getOccupancy(ignoreId) {
+        const occ = new Set();
+        pieces.forEach((p) => {
+          if (!p.placed || p.trashed || p.id === ignoreId) return;
+          p.cells.forEach((c) => {
+            occ.add(`${p.gridR + c.r},${p.gridC + c.c}`);
+          });
+        });
+        return occ;
+      }
+
+      function trySnapToTray(piece) {
+        const tray = getTrayGeom();
+        const col = Math.round((piece.x - tray.x) / CELL);
+        const row = Math.round((piece.y - tray.y) / CELL);
+        const dist = Math.hypot(piece.x - (tray.x + col * CELL), piece.y - (tray.y + row * CELL));
+        if (dist > CELL * 0.62) return false;
+
+        const occ = getOccupancy(piece.id);
+        for (const c of piece.cells) {
+          const gr = row + c.r;
+          const gc = col + c.c;
+          if (gr < 0 || gr >= tray.rows || gc < 0 || gc >= tray.cols) return false;
+          if (occ.has(`${gr},${gc}`)) return false;
+        }
+
+        piece.placed = true;
+        piece.gridR = row;
+        piece.gridC = col;
+        piece.x = tray.x + col * CELL;
+        piece.y = tray.y + row * CELL;
+        piece.mood = 'smug';
+        return true;
+      }
+
+      function isOverBin(piece) {
+        const maxC = Math.max(...piece.cells.map((c) => c.c)) + 1;
+        const maxR = Math.max(...piece.cells.map((c) => c.r)) + 1;
+        const cx = piece.x + (maxC * CELL) / 2;
+        const cy = piece.y + (maxR * CELL) / 2;
+        return (
+          cx >= BIN_RECT.x - 16 &&
+          cx <= BIN_RECT.x + BIN_RECT.w + 16 &&
+          cy >= BIN_RECT.y - 16 &&
+          cy <= BIN_RECT.y + BIN_RECT.h + 16
+        );
+      }
+
+      function checkWin() {
+        const tray = getTrayGeom();
+        const occ = getOccupancy(null);
+        const trayFull = occ.size === tray.rows * tray.cols;
+        if (!trayFull) return;
+
+        const leftovers = pieces.filter((p) => !p.placed && !p.trashed);
+        if (leftovers.length > 0) {
+          say('木盘已经填满啦！把外面多出来的边角料拖进右下角垃圾桶打扫干净吧 →');
+          return;
+        }
+
+        // Level Cleared!
+        WeirdKit.sfx.win();
+        const lvl = LEVELS[currentLevelIdx];
+        document.getElementById('win-face').innerHTML = WeirdKit.faceSVG(binCount > 0 ? 'sweat' : 'smug', '#FFF1B8', 74);
+        document.getElementById('win-heading').textContent = lvl.winTitle;
+        document.getElementById('win-comment').textContent = lvl.winText;
+        const nextBtn = document.getElementById('btn-next-level');
+        if (currentLevelIdx < LEVELS.length - 1) {
+          nextBtn.textContent = '下一关 →';
+          nextBtn.onclick = () => {
+            WeirdKit.sfx.tok();
+            loadLevel(currentLevelIdx + 1);
+          };
+        } else {
+          nextBtn.textContent = '🎉 全部通关！返回游乐场';
+          nextBtn.onclick = () => {
+            window.location.href = '../../index.html';
+          };
+        }
+        setTimeout(() => {
+          document.getElementById('win-banner').classList.add('show');
+        }, 220);
+      }
+
+      /* Draw miniature face on piece's first cell */
+      function drawMiniFace(cx, cy, mood) {
+        if (mood === 'sweat') {
+          return `
+            <circle cx="${cx - 9}" cy="${cy - 1}" r="2.3" fill="#1E1D1B"/>
+            <circle cx="${cx + 9}" cy="${cy - 1}" r="2.3" fill="#1E1D1B"/>
+            <path d="M${cx - 13} ${cy - 8} L${cx - 5} ${cy - 6} M${cx + 13} ${cy - 8} L${cx + 5} ${cy - 6}" stroke="#1E1D1B" stroke-width="2" stroke-linecap="round"/>
+            <path d="M${cx - 7} ${cy + 9} Q${cx} ${cy + 4} ${cx + 7} ${cy + 9}" stroke="#1E1D1B" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+            <path d="M${cx + 17} ${cy - 15} C${cx + 20} ${cy - 10}, ${cx + 20} ${cy - 7}, ${cx + 17} ${cy - 7} C${cx + 14} ${cy - 7}, ${cx + 14} ${cy - 10}, ${cx + 17} ${cy - 15} Z" fill="#93C5FD" stroke="#1E1D1B" stroke-width="1.5"/>
+          `;
+        }
+        if (mood === 'shock') {
+          return `
+            <circle cx="${cx - 9}" cy="${cy - 2}" r="4" fill="#FFF" stroke="#1E1D1B" stroke-width="2"/>
+            <circle cx="${cx - 9}" cy="${cy - 2}" r="1.5" fill="#1E1D1B"/>
+            <circle cx="${cx + 9}" cy="${cy - 2}" r="4" fill="#FFF" stroke="#1E1D1B" stroke-width="2"/>
+            <circle cx="${cx + 9}" cy="${cy - 2}" r="1.5" fill="#1E1D1B"/>
+            <ellipse cx="${cx}" cy="${cy + 9}" rx="4.2" ry="5.5" fill="#FFF" stroke="#1E1D1B" stroke-width="2"/>
+          `;
+        }
+        if (mood === 'smug') {
+          return `
+            <path d="M${cx - 12} ${cy - 2} Q${cx - 8} ${cy - 6} ${cx - 4} ${cy - 2} M${cx + 4} ${cy - 2} Q${cx + 8} ${cy - 6} ${cx + 12} ${cy - 2}" stroke="#1E1D1B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M${cx - 6} ${cy + 7} Q${cx} ${cy + 12} ${cx + 7} ${cy + 6}" stroke="#1E1D1B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          `;
+        }
+        return `
+          <circle cx="${cx - 8}" cy="${cy - 2}" r="2.3" fill="#1E1D1B"/>
+          <circle cx="${cx + 8}" cy="${cy - 2}" r="2.3" fill="#1E1D1B"/>
+          <path d="M${cx - 5} ${cy + 8} Q${cx} ${cy + 10} ${cx + 5} ${cy + 8}" stroke="#1E1D1B" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+        `;
+      }
+
+      function renderBoard() {
+        const tray = getTrayGeom();
+        let html = '';
+
+        // 1. Staging desk divider line
+        html += `<line x1="26" y1="226" x2="634" y2="226" stroke="#DFDAD0" stroke-width="2" stroke-dasharray="6 6"/>`;
+        html += `<text x="32" y="246" font-size="12" font-weight="700" fill="#A8A298">待塞入的积木们</text>`;
+
+        // 2. Wooden Tray
+        html += `
+          <g>
+            <rect x="${tray.x - 12}" y="${tray.y - 12}" width="${tray.w + 24}" height="${tray.h + 24}" rx="14"
+                  fill="#DFC9A3" stroke="#1E1D1B" stroke-width="3"/>
+            <rect x="${tray.x}" y="${tray.y}" width="${tray.w}" height="${tray.h}" rx="6"
+                  fill="#F7EFE0" stroke="#1E1D1B" stroke-width="2.4"/>
+        `;
+        for (let r = 0; r < tray.rows; r++) {
+          for (let c = 0; c < tray.cols; c++) {
+            html += `<rect x="${tray.x + c * CELL}" y="${tray.y + r * CELL}" width="${CELL}" height="${CELL}"
+                           fill="none" stroke="#DFC9A3" stroke-width="1.6"/>`;
+          }
+        }
+        html += `</g>`;
+
+        // 3. Silver Trash Bin (Bottom Right)
+        const hasTrash = pieces.some((p) => p.trashed);
+        html += `
+          <g id="trash-bin-group" style="cursor:${hasTrash ? 'pointer' : 'default'}">
+            <path d="M${BIN_RECT.x + 8} ${BIN_RECT.y + 18} H${BIN_RECT.x + BIN_RECT.w - 8} L${BIN_RECT.x + BIN_RECT.w - 15} ${BIN_RECT.y + BIN_RECT.h - 8} H${BIN_RECT.x + 15} Z"
+                  fill="#E6E8EC" stroke="#1E1D1B" stroke-width="2.8" stroke-linejoin="round"/>
+            <ellipse cx="${BIN_RECT.x + BIN_RECT.w / 2}" cy="${BIN_RECT.y + 18}" rx="${BIN_RECT.w / 2 - 7}" ry="7"
+                     fill="#CBD5E1" stroke="#1E1D1B" stroke-width="2.6"/>
+            <circle cx="${BIN_RECT.x + 36}" cy="${BIN_RECT.y + 54}" r="2.5" fill="#1E1D1B"/>
+            <circle cx="${BIN_RECT.x + 56}" cy="${BIN_RECT.y + 54}" r="2.5" fill="#1E1D1B"/>
+            <path d="M${BIN_RECT.x + 40} ${BIN_RECT.y + 67} Q${BIN_RECT.x + 46} ${BIN_RECT.y + 64} ${BIN_RECT.x + 52} ${BIN_RECT.y + 67}"
+                  stroke="#1E1D1B" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+            <text x="${BIN_RECT.x + BIN_RECT.w / 2}" y="${BIN_RECT.y + 95}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#57534E">
+              边角料桶 (${pieces.filter((p) => p.trashed).length})
+            </text>
+            ${hasTrash ? `<text x="${BIN_RECT.x + BIN_RECT.w / 2}" y="${BIN_RECT.y + 125}" text-anchor="middle" font-size="10.5" fill="#78716C">点击可倒出</text>` : ''}
+          </g>
+        `;
+
+        // 4. Render Active Pieces
+        pieces.filter((p) => !p.trashed).forEach((p) => {
+          const cellSet = new Set(p.cells.map((c) => `${c.r},${c.c}`));
+          const seams = [];
+
+          html += `<g class="piece-group" data-id="${p.id}" style="cursor:${mode === 'hand' ? 'grab' : 'crosshair'}">`;
+
+          // Fill rects
+          p.cells.forEach((c) => {
+            const px = p.x + c.c * CELL;
+            const py = p.y + c.r * CELL;
+            html += `<rect x="${px}" y="${py}" width="${CELL + 0.6}" height="${CELL + 0.6}" rx="5" fill="${p.color}"/>`;
+          });
+
+          // Exterior thick contour borders & interior cuttable seams
+          p.cells.forEach((c) => {
+            const px = p.x + c.c * CELL;
+            const py = p.y + c.r * CELL;
+            const keyCur = `${c.r},${c.c}`;
+
+            // Top
+            if (!cellSet.has(`${c.r - 1},${c.c}`)) {
+              html += `<line x1="${px}" y1="${py}" x2="${px + CELL}" y2="${py}" stroke="#1E1D1B" stroke-width="3.2" stroke-linecap="round"/>`;
+            }
+            // Bottom
+            if (!cellSet.has(`${c.r + 1},${c.c}`)) {
+              html += `<line x1="${px}" y1="${py + CELL}" x2="${px + CELL}" y2="${py + CELL}" stroke="#1E1D1B" stroke-width="3.2" stroke-linecap="round"/>`;
+            } else {
+              seams.push({
+                x1: px + 4, y1: py + CELL, x2: px + CELL - 4, y2: py + CELL,
+                edgeKey: [keyCur, `${c.r + 1},${c.c}`].sort().join('|')
+              });
+            }
+            // Left
+            if (!cellSet.has(`${c.r},${c.c - 1}`)) {
+              html += `<line x1="${px}" y1="${py}" x2="${px}" y2="${py + CELL}" stroke="#1E1D1B" stroke-width="3.2" stroke-linecap="round"/>`;
+            }
+            // Right
+            if (!cellSet.has(`${c.r},${c.c + 1}`)) {
+              html += `<line x1="${px + CELL}" y1="${py}" x2="${px + CELL}" y2="${py + CELL}" stroke="#1E1D1B" stroke-width="3.2" stroke-linecap="round"/>`;
+            } else {
+              seams.push({
+                x1: px + CELL, y1: py + 4, x2: px + CELL, y2: py + CELL - 4,
+                edgeKey: [keyCur, `${c.r},${c.c + 1}`].sort().join('|')
+              });
+            }
+          });
+
+          // Face on primary anchor cell
+          const anchor = p.cells[0];
+          html += drawMiniFace(p.x + anchor.c * CELL + CELL / 2, p.y + anchor.r * CELL + CELL / 2, p.mood);
+
+          // Seams (clickable directly in Scissors Mode!)
+          seams.forEach((s) => {
+            const strokeColor = mode === 'scissors' ? '#1E1D1B' : 'rgba(30,29,27,0.28)';
+            const width = mode === 'scissors' ? '2.6' : '1.6';
+            html += `
+              <g class="seam-group" data-piece="${p.id}" data-edge="${s.edgeKey}">
+                <line class="seam-visual" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}"
+                      stroke="${strokeColor}" stroke-width="${width}" stroke-dasharray="5 5" stroke-linecap="round"/>
+                ${mode === 'scissors' ? `<line class="seam-hit" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="18"/>` : ''}
+              </g>
+            `;
+          });
+
+          html += `</g>`;
+        });
+
+        // 5. Active swipe-cut dashed line preview
+        if (cutDrag) {
+          html += `<line x1="${cutDrag.x1}" y1="${cutDrag.y1}" x2="${cutDrag.x2}" y2="${cutDrag.y2}"
+                         stroke="#E11D48" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>`;
+        }
+
+        svg.innerHTML = html;
+
+        // Bind Bin Click to restore trashed pieces
+        const binEl = svg.querySelector('#trash-bin-group');
+        if (binEl && hasTrash) {
+          binEl.addEventListener('click', () => {
+            WeirdKit.sfx.pop();
+            pieces.forEach((p, idx) => {
+              if (p.trashed) {
+                p.trashed = false;
+                p.x = 70 + (idx % 4) * 95;
+                p.y = 290;
+                p.mood = 'calm';
+              }
+            });
+            say('把垃圾桶里的边角料又倒出来了。');
+            renderBoard();
+          });
+        }
+
+        // Bind Seam Click in Scissors Mode
+        if (mode === 'scissors') {
+          svg.querySelectorAll('.seam-group').forEach((g) => {
+            g.addEventListener('pointerdown', (e) => {
+              e.stopPropagation();
+              const pid = Number(g.dataset.piece);
+              const edge = g.dataset.edge;
+              const target = pieces.find((p) => p.id === pid);
+              if (target) {
+                target.placed = false;
+                splitPieceAlongEdge(target, new Set([edge]));
+              }
+            });
+          });
+        }
+      }
+
+      /* SVG Coordinate helper */
+      function svgPoint(e) {
+        const rect = svg.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * 660,
+          y: ((e.clientY - rect.top) / rect.height) * 450
+        };
+      }
+
+      /* Segment intersection for swipe-to-cut */
+      function segmentsIntersect(a, b, c, d) {
+        const ccw = (p1, p2, p3) => (p3.y - p1.y) * (p2.x - p1.x) > (p2.y - p1.y) * (p3.x - p1.x);
+        return ccw(a, c, d) !== ccw(b, c, d) && ccw(a, b, c) !== ccw(a, b, d);
+      }
+
+      svg.addEventListener('pointerdown', (e) => {
+        const pt = svgPoint(e);
+
+        if (mode === 'scissors') {
+          cutDrag = { x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y };
+          svg.setPointerCapture(e.pointerId);
+          return;
+        }
+
+        const group = e.target.closest('.piece-group');
+        if (!group) return;
+        const pid = Number(group.dataset.id);
+        const piece = pieces.find((p) => p.id === pid);
+        if (!piece) return;
+
+        // Bring to front
+        pieces = pieces.filter((p) => p.id !== pid);
+        pieces.push(piece);
+
+        piece.placed = false;
+        piece.mood = 'shock';
+        WeirdKit.sfx.tok(1.1);
+
+        dragState = {
+          piece,
+          offsetX: pt.x - piece.x,
+          offsetY: pt.y - piece.y
+        };
+        svg.setPointerCapture(e.pointerId);
+        renderBoard();
+      });
+
+      svg.addEventListener('pointermove', (e) => {
+        const pt = svgPoint(e);
+        if (cutDrag) {
+          cutDrag.x2 = pt.x;
+          cutDrag.y2 = pt.y;
+          renderBoard();
+          return;
+        }
+        if (!dragState) return;
+        dragState.piece.x = Math.max(8, Math.min(600, pt.x - dragState.offsetX));
+        dragState.piece.y = Math.max(8, Math.min(395, pt.y - dragState.offsetY));
+        renderBoard();
+      });
+
+      svg.addEventListener('pointerup', () => {
+        if (cutDrag) {
+          const lineA = { x: cutDrag.x1, y: cutDrag.y1 };
+          const lineB = { x: cutDrag.x2, y: cutDrag.y2 };
+          cutDrag = null;
+
+          // Check if swipe crossed any internal seam of any active piece
+          if (Math.hypot(lineB.x - lineA.x, lineB.y - lineA.y) > 10) {
+            const snapshot = [...pieces];
+            snapshot.forEach((p) => {
+              if (p.trashed || p.cells.length <= 1) return;
+              const cellSet = new Set(p.cells.map((c) => `${c.r},${c.c}`));
+              const hitEdges = new Set();
+              p.cells.forEach((c) => {
+                const px = p.x + c.c * CELL;
+                const py = p.y + c.r * CELL;
+                const curK = `${c.r},${c.c}`;
+                if (cellSet.has(`${c.r + 1},${c.c}`)) {
+                  if (segmentsIntersect(lineA, lineB, { x: px, y: py + CELL }, { x: px + CELL, y: py + CELL })) {
+                    hitEdges.add([curK, `${c.r + 1},${c.c}`].sort().join('|'));
+                  }
+                }
+                if (cellSet.has(`${c.r},${c.c + 1}`)) {
+                  if (segmentsIntersect(lineA, lineB, { x: px + CELL, y: py }, { x: px + CELL, y: py + CELL })) {
+                    hitEdges.add([curK, `${c.r},${c.c + 1}`].sort().join('|'));
+                  }
+                }
+              });
+              if (hitEdges.size > 0) {
+                p.placed = false;
+                splitPieceAlongEdge(p, hitEdges);
+              }
+            });
+          }
+          renderBoard();
+          return;
+        }
+
+        if (!dragState) return;
+        const p = dragState.piece;
+        dragState = null;
+
+        if (isOverBin(p)) {
+          p.trashed = true;
+          binCount++;
+          WeirdKit.sfx.trash();
+          say(QUIPS_TRASH[Math.floor(Math.random() * QUIPS_TRASH.length)]);
+        } else if (trySnapToTray(p)) {
+          WeirdKit.sfx.tok(0.9);
+        } else {
+          p.mood = 'calm';
+        }
+        renderBoard();
+        checkWin();
+      });
+
+      document.getElementById('btn-mode-hand').addEventListener('click', () => setMode('hand'));
+      document.getElementById('btn-mode-scissors').addEventListener('click', () => setMode('scissors'));
+      document.getElementById('btn-hint').addEventListener('click', () => {
+        WeirdKit.sfx.pop();
+        say('💡 ' + LEVELS[currentLevelIdx].hint);
+      });
+
+      WeirdKit.mountMiniNav({
+        num: '01',
+        title: '强行合群积木',
+        onReset: () => loadLevel(currentLevelIdx)
+      });
+
+      loadLevel(0);
+    })();
+  </script>
+</body>
+</html>

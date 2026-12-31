@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>怪想法游乐场 · Weird Idea Arcade</title>
+  <link rel="stylesheet" href="assets/arcade.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Top Utility Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M8 14 C12 7, 28 7, 32 14 C36 21, 35 31, 29 34 C23 37, 15 37, 10 33 C5 29, 5 20, 8 14 Z" fill="#FFF1B8" stroke="#1E1D1B" stroke-width="2.6"/>
+          <path d="M20 9 C20 4, 25 2, 27 5" stroke="#1E1D1B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          <circle cx="28" cy="5" r="2.5" fill="#DDF2E3" stroke="#1E1D1B" stroke-width="2"/>
+          <circle cx="15" cy="21" r="2" fill="#1E1D1B"/>
+          <circle cx="25" cy="21" r="2" fill="#1E1D1B"/>
+          <path d="M17 27 Q20 29 23 27" stroke="#1E1D1B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        </svg>
+        <button type="button" class="brand-title-btn" id="btn-rename-site" title="点击修改你的游乐场名字">
+          <span id="site-name-text">怪想法游乐场</span>
+          <span class="brand-edit-hint">✎</span>
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="sketch-btn subtle" id="btn-mute">🔊 音效</button>
+        <button type="button" class="sketch-btn subtle" id="btn-lang">EN</button>
+        <button type="button" class="sketch-btn primary" id="btn-new-idea">+ 记一个怪想法</button>
+      </div>
+    </header>
+
+    <!-- Hero Banner with Cursor-Tracking Mascot -->
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="hero-eyebrow" id="hero-eyebrow">脑洞标本陈列室 · ARCADE &amp; INCUBATOR</span>
+        <h1 id="hero-title">收集脑子里奇奇怪怪的念头，<br/>做成一个个能戳的小网页。</h1>
+        <p id="hero-desc">每个卡片都是一个独立可玩的微型网页；突然冒出来但还没空做的怪点子，可以先塞进右上角的「随手记孵化箱」，随时一键生成 AI 施工指令。</p>
+      </div>
+
+      <div class="mascot-stage">
+        <div class="mascot-bubble" id="mascot-bubble">欢迎光临，这里不存放正经想法。</div>
+        <button type="button" class="mascot-btn" id="mascot-btn" aria-label="戳一下守门小人">
+          <svg width="108" height="108" viewBox="0 0 120 120">
+            <!-- Little sprout on head -->
+            <path d="M60 22 C60 11, 69 7, 75 11" stroke="#1E1D1B" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <ellipse cx="77" cy="11" rx="6" ry="4" transform="rotate(-18 77 11)" fill="#DDF2E3" stroke="#1E1D1B" stroke-width="2.5"/>
+            <!-- Head blob -->
+            <path d="M24 36 C38 20, 84 20, 96 36 C107 52, 106 84, 93 97 C78 108, 41 108, 26 96 C14 83, 13 51, 24 36 Z"
+                  fill="#FFFDF9" stroke="#1E1D1B" stroke-width="3.4"/>
+            <!-- Blush cheeks -->
+            <ellipse cx="33" cy="68" rx="6" ry="3.5" fill="#FFDAD3"/>
+            <ellipse cx="87" cy="68" rx="6" ry="3.5" fill="#FFDAD3"/>
+            <!-- Eyes -->
+            <circle cx="44" cy="57" r="7.5" fill="#FFF" stroke="#1E1D1B" stroke-width="2.8"/>
+            <circle cx="76" cy="57" r="7.5" fill="#FFF" stroke="#1E1D1B" stroke-width="2.8"/>
+            <circle id="pupil-l" cx="44" cy="57" r="3.2" fill="#1E1D1B"/>
+            <circle id="pupil-r" cx="76" cy="57" r="3.2" fill="#1E1D1B"/>
+            <!-- Sweat drop (hidden until poked) -->
+            <path id="mascot-sweat" opacity="0" d="M92 36 C96 43, 96 48, 92 48 C88 48, 88 43, 92 36 Z" fill="#93C5FD" stroke="#1E1D1B" stroke-width="2.2"/>
+            <!-- Mouth -->
+            <path id="mascot-mouth" d="M51 76 Q60 80 69 76" stroke="#1E1D1B" stroke-width="3" stroke-linecap="round" fill="none"/>
+          </svg>
+        </button>
+        <span class="mascot-hint" id="mascot-hint">（戳我一下试试）</span>
+      </div>
+    </section>
+
+    <!-- Filter Tabs & Random Play -->
+    <div class="toolbar">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-filter="all">
+          <span id="tab-all-label">全部脑洞</span>
+          <span class="tab-count" id="count-all">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-filter="playable">
+          <span id="tab-play-label">🕹️ 可玩小网页</span>
+          <span class="tab-count" id="count-playable">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-filter="incubator">
+          <span id="tab-inc-label">🥚 随手记孵化箱</span>
+          <span class="tab-count" id="count-incubator">0</span>
+        </button>
+      </div>
+
+      <button type="button" class="sketch-btn mint subtle" id="btn-random">🎲 随机抽一个玩</button>
+    </div>
+
+    <!-- Main Arcade & Incubator Grid -->
+    <main class="arcade-grid" id="arcade-grid"></main>
+
+    <!-- Minimalist Footer -->
+    <footer class="site-footer">
+      <span id="footer-note">纯静态网页架构 · 可直接免费托管至 GitHub Pages (xxx.github.io)</span>
+      <div class="footer-links">
+        <button type="button" class="footer-link-btn" id="btn-guide">🚀 如何发到 GitHub Pages &amp; 让 AI 加新作品？</button>
+        <button type="button" class="footer-link-btn" id="btn-export">导出随手记 (.json)</button>
+        <button type="button" class="footer-link-btn" id="btn-import">导入备份</button>
+        <input type="file" id="import-file-input" accept="application/json" style="display:none" />
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal 1: Add / Edit Weird Idea Note -->
+  <div class="modal-backdrop" id="idea-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="modal-form-title">🥚 塞一个怪想法进孵化箱</h2>
+        <button type="button" class="close-x" id="close-idea-modal">✕</button>
+      </div>
+      <form id="idea-form">
+        <input type="hidden" id="idea-edit-id" value="" />
+        <div class="field-group">
+          <label class="field-label" for="idea-title-input">这个奇怪想法叫什么？</label>
+          <input class="sketch-input" id="idea-title-input" type="text" maxlength="40" required placeholder="例如：必须听完三句彩虹屁才肯停的傲娇闹钟" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="idea-desc-input">具体脑洞 / 打算做成什么互动玩法？</label>
+          <textarea class="sketch-textarea" id="idea-desc-input" required placeholder="随手写下画面、冷幽默反转或者操作方式。写完以后可以一键复制成 AI 施工指令…"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="idea-tag-input">怪奇标签</label>
+          <input class="sketch-input" id="idea-tag-input" type="text" maxlength="16" value="🧠 突发奇想" />
+          <div class="tag-chips" id="preset-tags">
+            <button type="button" class="tag-chip" data-tag="🕹️ 脑洞小游戏">🕹️ 脑洞小游戏</button>
+            <button type="button" class="tag-chip" data-tag="🫠 情绪小玩具">🫠 情绪小玩具</button>
+            <button type="button" class="tag-chip" data-tag="🌚 冷幽默模拟">🌚 冷幽默模拟</button>
+            <button type="button" class="tag-chip" data-tag="🔧 无用小工具">🔧 无用小工具</button>
+            <button type="button" class="tag-chip" data-tag="🌙 睡前胡思乱想">🌙 睡前胡思乱想</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">配个小表情或随手画两笔</span>
+          <div class="icon-mode-switch">
+            <button type="button" class="icon-mode-btn active" id="mode-btn-mood">选个怪表情</button>
+            <button type="button" class="icon-mode-btn" id="mode-btn-doodle">随手画涂鸦</button>
+          </div>
+
+          <div class="mood-grid" id="mood-grid"></div>
+
+          <div class="doodle-box" id="doodle-box">
+            <canvas id="doodle-canvas" width="140" height="140"></canvas>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:#6B665E;">
+              <span>在左边小方框里用鼠标或手指随便画个草图！</span>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="mini-action-btn" id="btn-clear-doodle">🗑️ 清空重画</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">
+          <button type="button" class="sketch-btn" id="cancel-idea-btn">先算了</button>
+          <button type="submit" class="sketch-btn primary">放进孵化箱 ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: One-Click AI Builder Prompt -->
+  <div class="modal-backdrop" id="prompt-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2>✨ 已生成 AI 施工指令</h2>
+        <button type="button" class="close-x" id="close-prompt-modal">✕</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:13.5px;color:#6B665E;line-height:1.6;">
+        指令已经自动复制到剪贴板啦！直接粘贴发给 AI（比如 Antigravity），它就会自动在 <span class="guide-code">ideas/</span> 目录下帮你把这个想法做成独立可玩的新网页并挂到主页上：
+      </p>
+      <pre class="prompt-pre" id="prompt-preview-text"></pre>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+        <button type="button" class="sketch-btn primary" id="btn-copy-prompt-again">📋 再复制一次</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: GitHub Pages & Workflow Guide -->
+  <div class="modal-backdrop" id="guide-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2>🚀 怎么像原作一样上线 &amp; 持续塞新脑洞？</h2>
+        <button type="button" class="close-x" id="close-guide-modal">✕</button>
+      </div>
+      <ol class="guide-steps">
+        <li>
+          <strong>平时突然冒出怪想法：</strong><br/>
+          点右上角 <span class="guide-code">+ 记一个怪想法</span> 先记在孵化箱里（保存在当前浏览器本地，也可以底部导出 JSON 备份）。
+        </li>
+        <li>
+          <strong>想把某个想法变成真正能玩的小网页：</strong><br/>
+          点那张孵化卡片上的 <span class="guide-code">✨ 复制 AI 指令</span>，直接发给 AI 助手。它会在 <span class="guide-code">ideas/新作品名/index.html</span> 生成独立小游戏，并在 <span class="guide-code">assets/ideas-registry.js</span> 登记上线！
+        </li>
+        <li>
+          <strong>免费发布成 <span class="guide-code">https://你的名字.github.io/xxx/</span>：</strong><br/>
+          在 GitHub 新建一个公开仓库（Public），把整个文件夹上传上去；进入仓库 <strong>Settings → Pages → Build and deployment</strong>，Source 选 <strong>Deploy from a branch (main)</strong>，一分钟后就拥有和截图里一模一样的专属脑洞游乐场网址啦！
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="assets/shared-kit.js"></script>
+  <script src="assets/ideas-registry.js"></script>
+  <script src="assets/arcade.js"></script>
+</body>
+</html>

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>#02 凌晨三点拔杂念 · 3:14 AM Thought Plucker</title>
+  <style>
+    :root {
+      --paper-night: #F4F2EA;
+      --ink: #1E1D1B;
+      --ink-soft: #6B665E;
+      --mint: #DDF2E3;
+      --butter: #FFF1B8;
+      --blush: #FFDAD3;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--paper-night);
+      background-image: radial-gradient(#DFDBD0 1.1px, transparent 1.1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 68px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .clock-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .digital-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 18px;
+      font-weight: 800;
+      background: #1E1D1B;
+      color: #DDF2E3;
+      padding: 5px 14px;
+      border-radius: 10px;
+      letter-spacing: 0.06em;
+    }
+    .peace-meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .peace-bar {
+      width: 140px;
+      height: 14px;
+      background: #FFFDF9;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .peace-fill {
+      height: 100%;
+      width: 15%;
+      background: #86EFAC;
+      transition: width 0.25s ease;
+    }
+    .status-caption {
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      margin: 0 0 14px;
+      text-align: center;
+      min-height: 20px;
+      font-weight: 600;
+    }
+
+    .canvas-card {
+      width: 100%;
+      max-width: 650px;
+      background: #FFFDF9;
+      border: 2.4px solid var(--ink);
+      border-radius: 26px 22px 24px 28px;
+      box-shadow: 5px 5px 0 var(--ink);
+      overflow: hidden;
+      position: relative;
+      touch-action: none;
+    }
+    #weed-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: grab;
+      touch-action: none;
+    }
+    #weed-canvas:active {
+      cursor: grabbing;
+    }
+
+    .controls-row {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      max-width: 650px;
+    }
+    .custom-input {
+      flex: 1;
+      min-width: 210px;
+      background: #FFFDF9;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13.5px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .sketch-btn {
+      background: var(--butter);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 2.5px 2.5px 0 var(--ink);
+      padding: 8px 16px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sketch-btn:hover {
+      background: #FFE78F;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="clock-bar">
+      <span class="digital-clock" id="clock-text">03:14 AM</span>
+      <div class="peace-meter-wrap">
+        <span>入睡进度</span>
+        <div class="peace-bar"><div class="peace-fill" id="peace-fill"></div></div>
+        <span id="peace-pct">0%</span>
+      </div>
+    </div>
+
+    <p class="status-caption" id="status-caption">按住头顶冒出来的黑历史杂草，用力往上拔掉！（彩色花苞是好梦，留着别拔）</p>
+
+    <div class="canvas-card">
+      <canvas id="weed-canvas" width="650" height="430"></canvas>
+    </div>
+
+    <form class="controls-row" id="inject-form">
+      <input class="custom-input" id="custom-thought" type="text" maxlength="24" placeholder="输入一个正在困扰你的怪念头，种到头上亲手拔掉…" />
+      <button class="sketch-btn" type="submit">🌱 种上去拔掉</button>
+    </form>
+  </div>
+
+  <script src="../../assets/shared-kit.js"></script>
+  <script>
+    (function () {
+      const canvas = document.getElementById('weed-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const BAD_THOUGHTS = [
+        '三年前聚餐说错的那句话',
+        '回消息没加表情是不是太凶',
+        '万一明天闹钟没响怎么办',
+        '理发师问怎么样我说挺好的',
+        '五年前平地摔跤被人看见',
+        '在群里发完消息冷场了',
+        '刚才大门到底锁紧没有',
+        '点外卖忘用五块钱红包',
+        '服务员说慢用我回你也慢用',
+        '明天周一'
+      ];
+
+      const GOOD_DREAMS = [
+        '梦见变成猫晒太阳',
+        '在云朵上吃关东煮',
+        '中彩票买了一车薯片',
+        '不用设闹钟的自然醒'
+      ];
+
+      const HEAD_CX = 325;
+      const HEAD_CY = 415;
+      const HEAD_RX = 165;
+      const HEAD_RY = 148;
+
+      let sprouts = [];
+      let flyingWeeds = [];
+      let particles = [];
+      let activePull = null;
+      let pluckedCount = 0;
+      const TARGET_PLUCKS = 7;
+      let asleep = false;
+      let tick = 0;
+      let spawnTimer = 0;
+
+      function setCaption(msg) {
+        document.getElementById('status-caption').textContent = msg;
+      }
+
+      function spawnSprout(opts = {}) {
+        if (asleep) return;
+        if (sprouts.length >= 7 && !opts.customText) return;
+
+        // Find angle along top scalp (-1.15 rad to +1.15 rad from top)
+        let angle = (Math.random() - 0.5) * 1.9;
+        for (let tries = 0; tries < 10; tries++) {
+          if (sprouts.every((s) => Math.abs(s.angle - angle) > 0.24)) break;
+          angle = (Math.random() - 0.5) * 1.9;
+        }
+
+        const isGood = opts.customText ? false : (Math.random() < 0.24 && sprouts.filter((s) => s.isGood).length < 2);
+        const text = opts.customText || (isGood
+          ? GOOD_DREAMS[Math.floor(Math.random() * GOOD_DREAMS.length)]
+          : BAD_THOUGHTS[Math.floor(Math.random() * BAD_THOUGHTS.length)]);
+
+        sprouts.push({
+          id: Math.random().toString(36).slice(2),
+          angle,
+          isGood,
+          text,
+          len: 10,
+          targetLen: isGood ? 68 : 82 + Math.random() * 34,
+          resistance: isGood ? 55 : 75 + Math.random() * 45,
+          pullDx: 0,
+          pullDy: 0,
+          bloom: 0,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      function resetGame() {
+        sprouts = [];
+        flyingWeeds = [];
+        particles = [];
+        activePull = null;
+        pluckedCount = 0;
+        asleep = false;
+        document.getElementById('clock-text').textContent = '03:14 AM';
+        setCaption('按住头顶冒出来的黑历史杂草，用力往上拔掉！（粉色花苞是好梦，留着开花）');
+        for (let i = 0; i < 4; i++) spawnSprout();
+        syncProgress();
+      }
+
+      function syncProgress() {
+        const flowers = sprouts.filter((s) => s.isGood && s.bloom >= 1).length;
+        const pct = Math.min(100, Math.round(((pluckedCount + flowers * 0.8) / TARGET_PLUCKS) * 100));
+        document.getElementById('peace-fill').style.width = pct + '%';
+        document.getElementById('peace-pct').textContent = pct + '%';
+
+        if (pct >= 100 && !asleep) {
+          // Clear remaining bad weeds gracefully
+          sprouts = sprouts.filter((s) => s.isGood);
+          asleep = true;
+          WeirdKit.sfx.win();
+          document.getElementById('clock-text').textContent = '03:17 AM · 💤';
+          setCaption('杂念清零！大脑终于安静下来睡着了……（点右上角「↻ 重来」可继续拔）');
+        }
+      }
+
+      function getSproutGeometry(s) {
+        const rx = HEAD_CX + Math.sin(s.angle) * (HEAD_RX - 8);
+        const ry = HEAD_CY - Math.cos(s.angle) * (HEAD_RY - 8);
+        const sway = Math.sin(tick * 0.04 + s.phase) * 6;
+        const tipX = rx + Math.sin(s.angle) * s.len + sway + s.pullDx;
+        const tipY = ry - Math.cos(s.angle) * s.len + s.pullDy;
+        return { rx, ry, tipX, tipY };
+      }
+
+      function canvasPos(e) {
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - r.left) / r.width) * canvas.width,
+          y: ((e.clientY - r.top) / r.height) * canvas.height
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const pt = canvasPos(e);
+        // Find nearest sprout tip or label box
+        let best = null;
+        let bestDist = 48;
+        sprouts.forEach((s) => {
+          const g = getSproutGeometry(s);
+          const d = Math.hypot(pt.x - g.tipX, pt.y - (g.tipY - 12));
+          if (d < bestDist) {
+            bestDist = d;
+            best = s;
+          }
+        });
+        if (best) {
+          activePull = { sprout: best, startX: pt.x, startY: pt.y };
+          WeirdKit.sfx.tok(1.2);
+          canvas.setPointerCapture(e.pointerId);
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!activePull) return;
+        const pt = canvasPos(e);
+        const s = activePull.sprout;
+        s.pullDx = (pt.x - activePull.startX) * 0.72;
+        s.pullDy = Math.min(20, (pt.y - activePull.startY) * 0.85);
+
+        const stretch = Math.hypot(s.pullDx, Math.min(0, s.pullDy));
+        if (stretch >= s.resistance) {
+          const g = getSproutGeometry(s);
+          // Uproot!
+          sprouts = sprouts.filter((item) => item.id !== s.id);
+          flyingWeeds.push({
+            x: g.tipX,
+            y: g.tipY,
+            vx: s.pullDx * 0.14 + (Math.random() - 0.5) * 3,
+            vy: -9 - Math.random() * 3,
+            rot: 0,
+            vrot: (Math.random() - 0.5) * 0.25,
+            text: s.text,
+            isGood: s.isGood
+          });
+          for (let i = 0; i < 8; i++) {
+            particles.push({
+              x: g.rx,
+              y: g.ry,
+              vx: (Math.random() - 0.5) * 5,
+              vy: -Math.random() * 5 - 1,
+              life: 28
+            });
+          }
+
+          if (s.isGood) {
+            WeirdKit.sfx.sigh();
+            pluckedCount = Math.max(0, pluckedCount - 1);
+            setCaption(`喂！把「${s.text}」这个好梦拔掉了，好可惜 ( ˘︹˘ )`);
+          } else {
+            WeirdKit.sfx.pop(1.05 + Math.random() * 0.25);
+            pluckedCount++;
+            setCaption(`啵！连根拔掉了「${s.text}」✨`);
+          }
+          activePull = null;
+          syncProgress();
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (activePull) {
+          activePull.sprout.pullDx = 0;
+          activePull.sprout.pullDy = 0;
+          activePull = null;
+        }
+      });
+
+      document.getElementById('inject-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('custom-thought');
+        const val = input.value.trim();
+        if (!val) return;
+        if (asleep) asleep = false;
+        spawnSprout({ customText: val });
+        WeirdKit.sfx.pop(0.85);
+        setCaption(`头顶冒出了「${val}」！快把它拔掉！`);
+        input.value = '';
+      });
+
+      function drawRoundedTag(text, x, y, bg, highlight) {
+        ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        const padX = 10;
+        const w = ctx.measureText(text).width + padX * 2;
+        const h = 24;
+        const rx = Math.max(8, Math.min(canvas.width - w - 8, x - w / 2));
+        const ry = y - h - 8;
+
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = highlight ? '#E11D48' : '#1E1D1B';
+        ctx.lineWidth = highlight ? 2.4 : 1.8;
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, w, h, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#1E1D1B';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, rx + w / 2, ry + h / 2 + 0.5);
+      }
+
+      function loop() {
+        tick++;
+        if (!asleep) {
+          spawnTimer++;
+          if (spawnTimer > 115 && sprouts.filter((s) => !s.isGood).length < 4) {
+            spawnTimer = 0;
+            spawnSprout();
+          }
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Subtle crescent moon & stars doodle
+        ctx.save();
+        ctx.strokeStyle = '#D6D1C4';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(585, 58, 20, 0.4, Math.PI * 1.45);
+        ctx.stroke();
+        ctx.restore();
+
+        // Grow sprouts
+        sprouts.forEach((s) => {
+          if (s.len < s.targetLen) s.len += 1.2;
+          if (s.isGood && s.len >= s.targetLen - 2 && s.bloom < 1) {
+            s.bloom = Math.min(1, s.bloom + 0.005);
+            if (s.bloom === 1) syncProgress();
+          }
+          if (!activePull || activePull.sprout !== s) {
+            s.pullDx *= 0.8;
+            s.pullDy *= 0.8;
+          }
+        });
+
+        // Draw Sprouts behind/on top of scalp
+        sprouts.forEach((s) => {
+          const g = getSproutGeometry(s);
+          const isGrabbed = activePull && activePull.sprout === s;
+
+          // Stem
+          ctx.save();
+          ctx.strokeStyle = '#1E1D1B';
+          ctx.lineWidth = isGrabbed ? 3.6 : 2.8;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(g.rx, g.ry + 6);
+          const cpX = (g.rx + g.tipX) / 2 + (s.isGood ? 0 : Math.sin(tick * 0.15 + s.phase) * 5);
+          const cpY = (g.ry + g.tipY) / 2;
+          ctx.quadraticCurveTo(cpX, cpY, g.tipX, g.tipY);
+          ctx.stroke();
+
+          if (s.isGood) {
+            // Cute pastel flower / bud
+            const r = 6 + s.bloom * 5;
+            if (s.bloom > 0.4) {
+              for (let a = 0; a < 5; a++) {
+                const ang = (a / 5) * Math.PI * 2 + tick * 0.01;
+                ctx.fillStyle = '#FFDAD3';
+                ctx.beginPath();
+                ctx.arc(g.tipX + Math.cos(ang) * r, g.tipY + Math.sin(ang) * r, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+              }
+            }
+            ctx.fillStyle = '#FFF1B8';
+            ctx.beginPath();
+            ctx.arc(g.tipX, g.tipY, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            // Jagged weed leaves
+            ctx.fillStyle = '#86EFAC';
+            ctx.beginPath();
+            ctx.ellipse(g.tipX - 7, g.tipY, 8, 4, -0.45, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(g.tipX + 7, g.tipY - 2, 8, 4, 0.45, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          drawRoundedTag(
+            s.isGood ? '🌼 ' + s.text : s.text,
+            g.tipX,
+            g.tipY - 6,
+            s.isGood ? '#FFF7ED' : (isGrabbed ? '#FFE4E6' : '#FFFDF9'),
+            isGrabbed
+          );
+        });
+
+        // Draw Big Expressive Head at Bottom
+        ctx.save();
+        const pullBumpY = activePull ? Math.max(-14, activePull.sprout.pullDy * 0.15) : 0;
+        ctx.fillStyle = '#FFFDF9';
+        ctx.strokeStyle = '#1E1D1B';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.ellipse(HEAD_CX, HEAD_CY + pullBumpY, HEAD_RX, HEAD_RY, 0, Math.PI, Math.PI * 2);
+        ctx.lineTo(HEAD_CX + HEAD_RX, 440);
+        ctx.lineTo(HEAD_CX - HEAD_RX, 440);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Face Expressions
+        const eyeY = 344 + pullBumpY;
+        if (asleep) {
+          // Peaceful sleeping face
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(HEAD_CX - 48, eyeY, 13, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(HEAD_CX + 48, eyeY, 13, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+          // Soft blush
+          ctx.fillStyle = '#FFDAD3';
+          ctx.beginPath();
+          ctx.ellipse(HEAD_CX - 72, eyeY + 20, 11, 6, 0, 0, Math.PI * 2);
+          ctx.ellipse(HEAD_CX + 72, eyeY + 20, 11, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Happy tiny smile
+          ctx.beginPath();
+          ctx.arc(HEAD_CX, eyeY + 28, 10, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+          // Floating Zzz
+          ctx.fillStyle = '#1E1D1B';
+          ctx.font = '800 18px monospace';
+          const zOff = Math.sin(tick * 0.05) * 6;
+          ctx.fillText('z', HEAD_CX + 105, 285 + zOff);
+          ctx.fillText('Z', HEAD_CX + 122, 265 - zOff);
+        } else if (activePull) {
+          // Wincing (> _ <) face while being plucked!
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(HEAD_CX - 60, eyeY - 7);
+          ctx.lineTo(HEAD_CX - 38, eyeY);
+          ctx.lineTo(HEAD_CX - 60, eyeY + 7);
+          ctx.moveTo(HEAD_CX + 60, eyeY - 7);
+          ctx.lineTo(HEAD_CX + 38, eyeY);
+          ctx.lineTo(HEAD_CX + 60, eyeY + 7);
+          ctx.stroke();
+          // Wavy mouth
+          ctx.beginPath();
+          ctx.moveTo(HEAD_CX - 18, eyeY + 34);
+          ctx.quadraticCurveTo(HEAD_CX, eyeY + 24, HEAD_CX + 18, eyeY + 34);
+          ctx.stroke();
+        } else {
+          // Wide-awake 3AM dark-circle eyes
+          [-48, 48].forEach((ox) => {
+            ctx.fillStyle = '#FFF';
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.arc(HEAD_CX + ox, eyeY, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#1E1D1B';
+            ctx.beginPath();
+            ctx.arc(HEAD_CX + ox, eyeY - 2, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Dark eye bags
+            ctx.strokeStyle = '#A8A298';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(HEAD_CX + ox, eyeY + 5, 14, 0.2 * Math.PI, 0.8 * Math.PI);
+            ctx.stroke();
+            ctx.strokeStyle = '#1E1D1B';
+          });
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(HEAD_CX - 14, eyeY + 34);
+          ctx.lineTo(HEAD_CX + 14, eyeY + 34);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Update & Draw Flying Uprooted Weeds
+        flyingWeeds = flyingWeeds.filter((fw) => fw.y < 480 && fw.y > -120);
+        flyingWeeds.forEach((fw) => {
+          fw.x += fw.vx;
+          fw.y += fw.vy;
+          fw.vy += 0.35;
+          fw.rot += fw.vrot;
+          ctx.save();
+          ctx.translate(fw.x, fw.y);
+          ctx.rotate(fw.rot);
+          ctx.strokeStyle = '#1E1D1B';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(0, -14);
+          ctx.lineTo(0, 18);
+          // Little dangling roots
+          ctx.moveTo(0, 18); ctx.lineTo(-6, 25);
+          ctx.moveTo(0, 18); ctx.lineTo(6, 25);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Dirt particles
+        particles = particles.filter((p) => p.life > 0);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.25;
+          p.life--;
+          ctx.fillStyle = '#1E1D1B';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        requestAnimationFrame(loop);
+      }
+
+      WeirdKit.mountMiniNav({
+        num: '02',
+        title: '凌晨三点拔杂念',
+        onReset: resetGame
+      });
+
+      resetGame();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

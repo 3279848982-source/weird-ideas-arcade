@@ -1,0 +1,53 @@
+/* ==========================================================================
+   已上线的脑洞互动小网页清单 (Playable Weird Ideas Registry)
+   --------------------------------------------------------------------------
+   以后每让 AI 做好一个新脑洞网页（放在 ideas/<代号>/index.html），
+   只需要在下面这个数组最前面加一项，主页就会自动展示出来！
+   ========================================================================== */
+window.ARCADE_IDEAS = [
+  {
+    id: 'cut-to-fit',
+    num: '01',
+    path: 'ideas/cut-to-fit/index.html',
+    accent: '#FFF1B8',
+    tag: '✂️ 物理合群',
+    tagEn: '✂️ Cut to Fit',
+    title: '强行合群积木',
+    titleEn: 'Cut-to-Fit Blocks',
+    desc: '放不进标准木盘里的怪形状积木，只要拿起剪刀咔嚓一刀就老实了。多余的边角料请丢进垃圾桶。',
+    descEn: 'Blocks that refuse to fit the standard tray just need a quick snip with scissors. Toss leftover pieces in the bin.',
+    duration: '3 关 · 约 2 分钟',
+    durationEn: '3 Lvls · ~2 min',
+    illustration: 'blocks'
+  },
+  {
+    id: 'pluck-thoughts',
+    num: '02',
+    path: 'ideas/pluck-thoughts/index.html',
+    accent: '#DDF2E3',
+    tag: '🌱 精神除草',
+    tagEn: '🌱 Mind Weeding',
+    title: '凌晨三点拔杂念',
+    titleEn: '3:14 AM Thought Plucker',
+    desc: '凌晨三点半，头顶疯狂长出“三年前说错的那句话”。抓紧往上拔掉杂草，留下好梦开花才能睡着。',
+    descEn: '3:14 AM. Cringe memories keep sprouting out of your scalp. Pull the weeds out by the roots so you can finally sleep.',
+    duration: '解压玩具 · 随时停',
+    durationEn: 'Zen Toy · Endless',
+    illustration: 'weeds'
+  },
+  {
+    id: 'crumple-toss',
+    num: '03',
+    path: 'ideas/crumple-toss/index.html',
+    accent: '#FFDAD3',
+    tag: '🗑️ 废话回收',
+    tagEn: '🗑️ Paper Toss',
+    title: '废话揉纸团投篮',
+    titleEn: 'Crumple & Toss My Brain',
+    desc: '把突然冒出来的怪念头或闷气写在纸上，揉成一脸幽怨的纸团，顶着摇头电风扇弹进挑剔的垃圾桶。',
+    descEn: 'Write any weird thought on paper, crumple it into a grumpy ball, and flick it past an oscillating fan into a judgy bin.',
+    duration: '物理投射 · 随手玩',
+    durationEn: 'Physics Toy',
+    illustration: 'crumple'
+  }
+];
