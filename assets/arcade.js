@@ -128,6 +128,14 @@
         <path fill="#ffd46a" d="M68 87h74v15H68z"/>
       </svg>`;
     }
+    if (kind === 'lie') {
+      return `<svg width="210" height="126" viewBox="0 0 210 126" aria-hidden="true" stroke="#213449" stroke-width="4" stroke-linejoin="round">
+        <path fill="#88d442" d="M104 12h12v10h8v15h10v12h10v13h10v20H56V62h10V49h12V37h16V24h10Z"/>
+        <path d="M90 52v10m29-10v10M99 66h12" stroke-width="7"/>
+        <path fill="#b1cfe1" d="M37 89h136l-10 17H47Z"/><path fill="white" d="M32 83h146v10H32Z"/>
+        <path stroke="#fc695b" stroke-width="7" d="M42 21v24M30 33h24M166 40v20m-10-10h20"/>
+      </svg>`;
+    }
     if (kind === 'siddhartha') {
       return `<svg width="210" height="126" viewBox="0 0 210 126" aria-hidden="true">
         <!-- Narrow road & cracked right guardrail -->

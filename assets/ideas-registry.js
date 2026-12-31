@@ -14,6 +14,14 @@ window.ARCADE_IDEAS = [
     duration: '10 秒 · 12 排人墙', durationEn: '10 sec · 12 rows', illustration: 'countdown'
   },
   {
+    id: 'lie', num: '07', path: 'ideas/lie/index.html',
+    accent: '#BDEBDC', tag: '🩺 诊室反击', tagEn: '🩺 Clinic Chase',
+    title: '撒谎', titleEn: 'Liar!',
+    desc: '“大夫，我今天没拉屎。” 那这坨绿色的是什么？举起托盘，接住，追上去，还给他！',
+    descEn: '“Doc, I didn’t poop today!” Catch the evidence on your tray, chase him down and throw it back.',
+    duration: '30 秒 · 命中 3 次', durationEn: '30 sec · 3 hits', illustration: 'lie'
+  },
+  {
     id: 'siddhartha',
     num: '06',
     path: 'ideas/siddhartha/index.html',

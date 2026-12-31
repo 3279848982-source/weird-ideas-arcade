@@ -1,0 +1,231 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>撒谎 · 07 号诊室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff6de radial-gradient(#e9dbc2 1px,transparent 1.5px) 0 0/17px 17px;color:#213449;font:700 16px system-ui,sans-serif;user-select:none}
+main{width:min(94%,1000px,122vh);margin:auto;padding:2vh 0}
+nav,header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{font-size:14px;margin-bottom:2vh}a{color:inherit;text-decoration:none}
+button,.tag,#arena,.sheet{border:3px solid #213449;border-radius:10px;background:#fffdf3;color:inherit;font:inherit;box-shadow:0 4px #213449;padding:8px 14px}
+button{cursor:pointer;touch-action:manipulation}button:active{transform:translateY(3px);box-shadow:none}
+nav button{padding:4px 10px;font-size:13px}
+h1{margin:0;font-size:clamp(34px,5vw,56px);letter-spacing:4px;line-height:1.15;text-shadow:3px 3px #ffbe54}
+.tag{font-size:14px;background:#ff8b74;padding:5px 10px;transform:rotate(-4deg)}
+#clock{font:bold clamp(21px,3vw,34px) monospace}#score{letter-spacing:3px;font-size:24px;color:#00846e}
+#arena{padding:0;overflow:hidden;position:relative;margin:16px 0 20px;background:#bbefde;touch-action:none}
+canvas{display:block;width:100%;image-rendering:pixelated}
+#panel{position:absolute;inset:0;background:#14283e66;display:grid;place-items:center}
+#panel[hidden]{display:none}.sheet{text-align:center;padding:22px;width:min(88%,370px)}h2{margin:0}p{line-height:1.7;white-space:pre-line}
+.primary{background:#ffca46;font-size:20px;min-width:148px;padding:11px 18px}
+small{display:block;margin-top:5px;font-size:14px;color:#496073}footer{flex-wrap:wrap}#hint{color:#006658}
+@media(max-width:650px){main{width:95%;padding:10px 0}nav{margin-bottom:12px}header,.tag{font-size:12px}.tag{padding:3px 5px}#score{font-size:16px;letter-spacing:0}.row{gap:5px}footer{font-size:14px;justify-content:center;text-align:center}.primary{font-size:17px;padding:8px 15px}small{font-size:12px}#arena{margin:12px auto 14px;max-width:74svh}}
+</style>
+<main>
+<nav><a href="../../index.html">← 怪想法游乐场</a><div class="row"><button id="sound">音效 开</button><button id="pause" hidden>暂停 Ⅱ</button></div></nav>
+<header><div class="row"><span class="tag">07 号诊室</span><h1>撒谎</h1></div><div class="row">命中 <span id="score">○○○</span></div><span id="clock">00:30</span></header>
+<div id="arena"><canvas aria-label="医生第一视角，举盘追击患者"></canvas>
+<div id="panel" hidden><div class="sheet"><h2 id="title"></h2><p id="report"></p><button class="primary" id="again">再来一次</button></div></div></div>
+<footer><div><div id="hint">医生第一视角 · 30 秒内接住便便，扔回去命中患者 3 次。</div><small id="keys">W 前进 · AD 横移 · S 后退　|　按住空格接，追近后松开反击</small></div><button class="primary" id="start">开始问诊 ▶</button></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),g=canvas.getContext('2d');
+const mobile=matchMedia('(max-width:650px)').matches,W=mobile?232:360,H=mobile?272:202;
+canvas.width=W*4;canvas.height=H*4;g.scale(4,4);
+const ink='#213449',white='#fffef4',mint='#67d4ba',red='#fc695b',gold='#ffca46';
+function box(x,y,w,h,c,b=0){x=Math.round(x);y=Math.round(y);g.fillStyle=c;g.fillRect(x,y,w,h);if(b){g.lineWidth=b;g.strokeStyle=ink;g.strokeRect(x,y,w,h)}}
+function label(s,x,y,n,c=ink){g.fillStyle=c;g.font='bold '+n+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y)}
+const palette={X:ink,w:white,s:'#ffc699',p:'#fc8b79',b:'#6ab9ea',d:'#397fae',g:'#85d444',l:'#dafa79',v:'#439343',a:'#afd6da',r:red,h:'#71423e',y:gold};
+function sprite(rows,x,y,size=2,flip=false){
+ g.save();g.translate(Math.round(x),Math.round(y));g.scale(flip?-size:size,size);
+ rows.forEach((row,i)=>[...row].forEach((c,j)=>{if(palette[c])box(j-Math.floor(rows[0].length/2),i-rows.length,1,1,palette[c])}));g.restore()
+}
+const patient=[
+'......XXXX......','...XXXhhhhXXX...','..XhhhhhhhhhhX..','.XhhhhhhhhhhhhX.','.XhhhXhhhXXhhhX.','.XhhXsXXXssXXhX.','.XhXsssssssssXX.','.XXssXXsssXXsXsX','.XssssXsssXssXsX','.XsppssssssppXX.','.XssssXXXXsssX..','..XsssssssssX...','...XXXXXXXXX....','..XbbwwbbwwbX...','.XbbwwbbwwbbX...','.XwwbbwwbbwwX...','.XaaXbwwbbXaaX..','.XssXwbbwwXssX..','..XXbbwwbbwXX...','...XXXXXXXXX....'];
+const poo=['.....XX.....','.....XgX....','....XlgX....','...XllggX...','...XggggvX..','..XlgggggX..','.XlgXggXgvX.','.XggXggXggX.','XlgggwwgggvX','XggvvvvvvvvX','.XXXXXXXXXX.'];
+let state='intro',time,hits,d,p,ball,held,loaded,wait,stun,flash,goal,target,muted=false,ctx,keys={},pointer;
+function sound(f){if(muted||!window.AudioContext)return;ctx??=new AudioContext();let o=ctx.createOscillator(),v=ctx.createGain();o.type='square';o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*1.6,ctx.currentTime+.1);v.gain.value=.042;v.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.14);o.connect(v).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.15)}
+let angle,lift,bob;const reach=4;
+function reset(){
+ time=30;hits=0;wait=1.1;stun=flash=0;held=loaded=false;ball=target=goal=pointer=null;keys={};
+ d={x:0,y:1};p={x:0,y:6};angle=lift=bob=0;hud()
+}
+function hud(){
+ $('score').textContent='●'.repeat(hits)+'○'.repeat(3-hits);
+ $('clock').textContent='00:'+String(Math.ceil(time)).padStart(2,'0');$('clock').style.color=time<=5?'#ce392c':ink
+}
+function start(){reset();state='play';$('panel').hidden=$('start').hidden=true;$('pause').hidden=false;sound(440)}
+function stop(paused){
+ state=paused?'pause':'end';keys={};pointer=target=null;held=false;$('panel').hidden=false;$('pause').hidden=true;
+ $('title').textContent=paused?'暂停问诊':hits===3?'诊断成立 · 撒谎！':'问诊超时';
+ $('report').textContent=paused?'已命中 '+hits+' / 3 次':hits===3?'主诉：今日未排便。\n临床观察：与患者描述严重不符。':'命中 '+hits+' / 3 次\n患者：“大夫，我真没拉。”';
+ $('again').textContent=paused?'继续问诊':'再来一次';if(!paused)sound(hits===3?750:90)
+}
+$('pause').onclick=()=>stop(true);$('start').onclick=start;$('again').onclick=()=>{if(state==='end')return start();state='play';$('panel').hidden=true;$('pause').hidden=false};
+$('sound').onclick=()=>{muted=!muted;$('sound').textContent='音效 '+(muted?'关':'开');sound(300)};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function release(){
+ if(!held)return;held=false;
+ if(loaded&&state==='play'){if(dist(d,p)>reach){sound(125);return}loaded=false;fire(true);wait=.85}
+}
+onkeydown=e=>{
+ if(e.code==='Escape'&&!e.repeat){if(state==='play')stop(true);else if(state==='pause')$('again').click();return}
+ if(state!=='play')return;
+ if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
+ keys[e.code]=true;if(e.code==='Space')held=true
+};
+onkeyup=e=>{keys[e.code]=false;if(e.code==='Space')release()};
+function steer(e){
+ const r=canvas.getBoundingClientRect();
+ target={x:clamp((e.clientX-r.left)/r.width*3-1.5,-1,1),y:clamp(2.1-(e.clientY-r.top)/r.height*3,-1,1)}
+}
+canvas.onpointerdown=e=>{if(state!=='play'||pointer!=null)return;pointer=e.pointerId;canvas.setPointerCapture(pointer);held=true;steer(e)};
+canvas.onpointermove=e=>{if(pointer===e.pointerId)steer(e)};
+canvas.onpointerup=canvas.onpointercancel=e=>{if(e.pointerId===pointer){pointer=target=null;release()}};
+onblur=()=>{if(state==='play')stop(true)};
+if(mobile||navigator.maxTouchPoints)$('keys').textContent='按住举盘，手指移到上半屏追人，靠近后松手反击';
+const mix=(a,b,r)=>a+(b-a)*r;
+function fire(back){
+ let a=back?d:p,b=back?p:d;
+ ball={a:{...a},b:{...b},r:0,back,duration:back?.32:Math.max(.65,dist(a,b)/(5+hits))};sound(back?320:100)
+}
+function update(dt){
+ time=Math.max(0,time-dt);if(!time)return stop(false);
+ flash=Math.max(0,flash-dt);stun=Math.max(0,stun-dt);
+ let f=target?target.y:Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown));
+ let side=target?target.x:Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft));
+ const speed=stun?0:dt*4.3/Math.max(1,Math.hypot(f,side));
+ if(dist(d,p)<2.7)f=Math.min(f,0);
+ d.x=clamp(d.x+speed*(Math.sin(angle)*f+Math.cos(angle)*side),-5.45,5.45);
+ d.y=clamp(d.y+speed*(Math.cos(angle)*f-Math.sin(angle)*side),.55,11.45);
+ bob+=speed*Math.hypot(f,side)*3;
+ if(!goal||dist(goal,p)<.3||dist(goal,d)<3){
+  const choices=Array.from({length:12},()=>({x:Math.random()*10-5,y:1+Math.random()*10}));
+  goal=choices.find(q=>dist(q,d)>5&&dist(q,p)>3)||choices[0]
+ }
+ if(!ball&&!loaded)wait-=dt;
+ if(wait<=0&&!ball&&!loaded)fire(false);
+ p.walk=!flash&&(loaded||wait>.55);
+ if(p.walk){
+  let step=dt*(loaded?2.25:1.6)/dist(p,goal);
+  let q={x:mix(p.x,goal.x,step),y:mix(p.y,goal.y,step)};
+  if(dist(q,d)>2.55)Object.assign(p,q);else goal=null
+ }
+ let delta=Math.atan2(p.x-d.x,p.y-d.y)-angle;
+ angle+=Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(1,7*dt);
+ lift=mix(lift,loaded||held?1:0,Math.min(1,12*dt));
+ if(ball){
+  ball.r+=dt/ball.duration;
+  if(ball.r>=1){
+   if(ball.back){hits++;flash=.58;sound(550);if(hits===3)return stop(false)}
+   else if(dist(d,ball.b)<1.15&&held){loaded=true;sound(680)}
+   else {wait=.8;if(dist(d,ball.b)<.69){stun=.58;time=Math.max(0,time-2);sound(75)}}
+   ball=null
+  }
+ }
+}
+const F=mobile?181:208,C=W/2;
+let horizon,sin,cos;
+function camera(x,y,z){
+ let dx=x-d.x,dy=y-d.y;
+ return [dx*cos-dy*sin,1.48-z,dx*sin+dy*cos]
+}
+function project([x,y,z]){return [C+F*x/z,horizon+F*y/z]}
+function poly(points,color,line=0){
+ g.beginPath();for(let [x,y] of points)g.lineTo(x,y);g.closePath();g.fillStyle=color;g.fill();
+ if(line){g.strokeStyle=ink;g.lineWidth=line;g.stroke()}
+}
+// Clip world geometry against the near plane before projecting.
+function plane(vertices,color,line=0){
+ const a=vertices.map(v=>camera(...v)),out=[];
+ for(let i=0;i<a.length;i++){
+  let u=a[i],v=a[(i+1)%a.length];
+  if(u[2]>.05)out.push(project(u));
+  if((u[2]>.05)!=(v[2]>.05))out.push(project(u.map((n,j)=>mix(n,v[j],(.05-u[2])/(v[2]-u[2])))))
+ }
+ if(out.length>2)poly(out,color,line)
+}
+function room(){
+ box(0,0,W,H,'#ebf5ec');
+ for(let i=-6;i<6;i++)for(let j=0;j<12;j++)
+  plane([[i,j,0],[i+1,j,0],[i+1,j+1,0],[i,j+1,0]],(i+j)%2?'#a5dfd2':'#beece1',.22);
+ for(let i of [-4,0,4])for(let j of [2,6,10])
+  plane([[i-1,j,4],[i+1,j,4],[i+1,j+.6,4],[i-1,j+.6,4]],white,.8);
+ for(let k=0;k<4;k++){
+  function pt(x,z){return [[x,12,z],[6,6-x,z],[-x,0,z],[-6,6+x,z]][k]}
+  function wall(x,z,w,h,c,l=0){plane([pt(x,z),pt(x+w,z),pt(x+w,z+h),pt(x,z+h)],c,l)}
+  wall(-6,0,12,4,k%2?'#ffe0b7':'#ffebc4',1);
+  wall(-6,0,12,1.27,mint);wall(-6,0,12,.14,'#338d8c');wall(-6,1.23,12,.07,white);
+  for(let i=-6;i<6;i++)wall(i,.15,.014,1.08,'#4da89b');
+  wall(-.69,0,1.38,2.62,'#db976c',1.4);wall(-.48,1.47,.96,.82,'#b8ebf5',1);wall(.39,1,.16,.12,gold,1);
+  wall(-.58,2.8,1.16,.8,white,1);wall(-.1,2.9,.2,.6,red);wall(-.3,3.1,.6,.2,red);
+  wall(-5.35,1.28,3.45,2.06,white,1.4);wall(-5.22,1.4,3.2,1.81,'#8fdefb');
+  for(let x of [-5,-3.4]){wall(x,2,.94,.2,white);wall(x+.2,2.2,.4,.18,white)}
+  wall(-3.68,1.4,.12,1.81,white);wall(-5.5,1.21,3.75,.14,white,1);
+  wall(2,0,2.95,2.9,'#e6faf7',1.5);
+  for(let j=0;j<3;j++){
+   wall(2.12,.79+j*.7,2.71,.57,'#49778a',.8);
+   for(let i=0;i<7;i++){let x=2.2+i*.37,z=.81+j*.7;wall(x,z,.25,.32,i%3===0?'#ffa578':white);wall(x+.04,z+.32,.17,.09,i%2?red:mint);wall(x,z+.12,.25,.08,mint)}
+  }
+  wall(3.45,0,.05,.77,ink)
+ }
+}
+function tray(){
+ g.save();g.translate(C,H-16-21*lift+Math.sin(bob)*1.5);let scale=mobile?.82:1;g.scale(scale,scale);
+ poly([[-56,-11],[56,-11],[76,10],[73,18],[-73,18],[-76,10]],'#618aa7',2);
+ poly([[-56,-11],[56,-11],[76,10],[-76,10]],'#ebffff',2);
+ poly([[-52,-7],[52,-7],[64,6],[-64,6]],'#a3c7d5',1);
+ box(-48,-5,96,2,'#799faf');box(-34,2,47,2,white);
+ for(let sign of [-1,1]){
+  g.save();g.scale(sign,1);
+  poly([[59,23],[73,9],[106,21],[154,64],[75,64]],white,2);
+  poly([[60,24],[72,9],[97,17],[85,32]],'#add6e3',2);
+  poly([[54,4],[61,4],[68,8],[68,-2],[75,-2],[75,2],[81,2],[81,7],[86,7],[86,17],[79,23],[65,20],[54,11]],'#68bafa',2);
+  box(71,2,3,9,'#afe8ff');box(78,8,3,7,'#3887bb');g.restore()
+ }
+ if(loaded)sprite(poo,0,4,3);g.restore()
+}
+function caption(s,x,y,c=white,n=9){
+ let w=s.length*n+14;x=clamp(x,w/2+3,W-w/2-3);
+ box(x-w/2,y-9,w,18,c,1.4);label(s,x,y,n)
+}
+function draw(t){
+ sin=Math.sin(angle);cos=Math.cos(angle);horizon=H*.43+Math.sin(bob)*1.5;
+ room();
+ let pos=camera(p.x,p.y,0),[x,y]=project(pos),s=F/pos[2]*.078,step=state==='play'&&p.walk?Math.sin(t/88):0;
+ g.fillStyle='#30766d55';g.beginPath();g.ellipse(x,y,9*s,1.55*s,0,0,7);g.fill();
+ for(let i of [-1,1]){
+ box(x+i*s*3-2*s,y-s*(4+i*step),4*s,3*s,'#4d95ca');
+ box(x+i*s*3-2.5*s,y-s*(2+i*step),5*s,2*s,ink)
+ }
+ sprite(patient,x,y-(3+Math.abs(step))*s,s);
+ if(flash)sprite(poo,x,y-10*s,s);
+ const top=Math.max(13,y-24*s-13);
+ if(state==='intro'){
+ caption('我今天没拉屎。',x,top,'#fff2a7',10);
+ poly([[x-5,top+9],[x,top+15],[x+5,top+9]],'#fff2a7',1);
+ caption('你今天拉的什么屎？',C-(mobile?54:94),H-53,white,10)
+ }else if(flash)caption('真没拉！',x,top,gold);
+ else if(loaded)caption((dist(d,p)<=reach?(held?'松手反击':'按下反击'):'追近一点')+' · '+dist(d,p).toFixed(1)+' m',x,top,dist(d,p)<=reach?gold:white);
+ else if(!ball&&wait<.55){caption('！',x,top,red);sprite(poo,x+7*s,y-6*s,s*.68)}
+ tray();
+ if(ball){
+ let {a,b,r,back}=ball;
+ if(back)a=d;
+ let q=camera(mix(a.x,b.x,r),mix(a.y,b.y,r),1.1);
+ if(q[2]>.05){
+ let [bx,by]=project(q),u=back?r:1-r;
+ let k=Math.min(1,u*3);
+ sprite(poo,mix(C,bx,k),mix(H-32,Math.min(H-34,by),k)-Math.sin(r*Math.PI)*33,Math.min(4,F*.026/q[2]))
+ }
+ }
+ if(stun){box(0,0,W,H,'#97c34155');sprite(poo,C,H*.63,7);caption('糊脸了！-2 秒',C,H*.7,red)}
+ hud();
+ if(state==='play')$('hint').textContent=loaded?'追到 4 米内，提示变黄就能反击！':held?'托盘举好了！正面接住，先别松手。':'镜头自动跟随患者。按住举盘接住，追近后松开反击。'
+}
+reset();let last=performance.now();
+function frame(t){
+ let dt=Math.min(.1,(t-last)/1000);last=t;
+ while(dt>0&&state==='play'){let tick=Math.min(dt,.012);update(tick);dt-=tick}
+ draw(t);requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script></html>
