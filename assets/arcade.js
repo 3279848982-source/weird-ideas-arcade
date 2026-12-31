@@ -6,29 +6,6 @@
   const SITE_NAME_KEY = 'weird_arcade_sitename_v1';
   const LANG_KEY = 'weird_arcade_lang_v1';
 
-  const DEFAULT_SEEDS = [
-    {
-      id: 'seed-alarm',
-      title: '必须听完三句彩虹屁才肯停的傲娇闹钟',
-      desc: '早上闹钟响的时候黑着脸，按贪睡键没用，必须从词库里拼出三句真心实意的夸奖哄它开心才肯闭嘴；如果敷衍它，音量还会翻倍。',
-      tag: '🌚 冷幽默模拟',
-      iconType: 'mood',
-      mood: 'rage',
-      doodleData: '',
-      createdAt: '随手记示例 #1'
-    },
-    {
-      id: 'seed-elevator',
-      title: '电梯里假装看手机防尴尬模拟器',
-      desc: '和半熟不熟的同事困在超慢电梯里，其实手机根本没信号。你必须疯狂切换计算器、日历和备忘录假装很忙，一旦眼神不小心对视超过 0.5 秒就算社死。',
-      tag: '🕹️ 脑洞小游戏',
-      iconType: 'mood',
-      mood: 'sweat',
-      doodleData: '',
-      createdAt: '随手记示例 #2'
-    }
-  ];
-
   let currentFilter = 'all';
   let lang = localStorage.getItem(LANG_KEY) || 'zh';
   let selectedMood = 'sweat';
@@ -51,8 +28,6 @@
       playNow: '进去玩玩',
       openNewTab: '独立网页打开 ↗',
       copyAiBtn: '✨ 复制 AI 指令',
-      addSlotTitle: '又冒出什么怪念头了？',
-      addSlotSub: '先随手记进孵化箱，以后随时让 AI 做成小网页',
       footerNote: '纯静态网页架构 · 可直接免费托管至 GitHub Pages (xxx.github.io)',
       mascotLines: [
         '欢迎光临，这里不存放正经想法。',
@@ -78,8 +53,6 @@
       playNow: 'Play Now',
       openNewTab: 'Open standalone ↗',
       copyAiBtn: '✨ Copy AI Prompt',
-      addSlotTitle: 'Got another weird thought?',
-      addSlotSub: 'Stash it in the incubator now, turn it into a web toy later',
       footerNote: 'Zero-build static site · Ready for free GitHub Pages hosting (xxx.github.io)',
       mascotLines: [
         'Welcome. No serious or productive thoughts allowed here.',
@@ -94,13 +67,19 @@
   function loadIncubator() {
     try {
       const raw = localStorage.getItem(INCUBATOR_KEY);
-      if (!raw) {
-        localStorage.setItem(INCUBATOR_KEY, JSON.stringify(DEFAULT_SEEDS));
-        return [...DEFAULT_SEEDS];
+      const items = JSON.parse(raw || '[]');
+      if (!Array.isArray(items)) return [];
+      // Keep personal notes, including edited copies of the old samples.
+      const notes = items.filter(item =>
+        !(item.id === 'seed-alarm' && item.createdAt === '随手记示例 #1') &&
+        !(item.id === 'seed-elevator' && item.createdAt === '随手记示例 #2')
+      );
+      if (notes.length !== items.length) {
+        try { saveIncubator(notes); } catch (_) { /* Read-only storage */ }
       }
-      return JSON.parse(raw);
+      return notes;
     } catch (_) {
-      return [...DEFAULT_SEEDS];
+      return [];
     }
   }
 
@@ -194,65 +173,7 @@
         </g>
       </svg>`;
     }
-    if (kind === 'blocks') {
-      return `<svg width="210" height="126" viewBox="0 0 210 126" aria-hidden="true">
-        <!-- Wooden tray hint -->
-        <rect x="28" y="34" width="96" height="68" rx="6" fill="#EFE4CC" stroke="#1E1D1B" stroke-width="2.4"/>
-        <!-- Cute nervous L-block -->
-        <path d="M44 22 H82 V56 H112 V88 H44 Z" fill="#FFB4A2" stroke="#1E1D1B" stroke-width="2.8" stroke-linejoin="round"/>
-        <!-- Dashed cut line -->
-        <line x1="82" y1="48" x2="82" y2="94" stroke="#1E1D1B" stroke-width="2.2" stroke-dasharray="4 4"/>
-        <!-- Block face -->
-        <circle cx="57" cy="48" r="2.6" fill="#1E1D1B"/>
-        <circle cx="71" cy="48" r="2.6" fill="#1E1D1B"/>
-        <path d="M58 60 Q64 55 70 60" stroke="#1E1D1B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-        <!-- Sweat on hover -->
-        <path class="illo-sweat" d="M49 32 C52 37, 52 40, 49 40 C46 40, 46 37, 49 32 Z" fill="#93C5FD" stroke="#1E1D1B" stroke-width="1.8"/>
-        <!-- Scissors -->
-        <g class="illo-scissors">
-          <line x1="120" y1="56" x2="152" y2="42" stroke="#1E1D1B" stroke-width="3" stroke-linecap="round"/>
-          <line x1="120" y1="50" x2="152" y2="64" stroke="#1E1D1B" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="158" cy="39" r="7.5" fill="#FFFDF9" stroke="#1E1D1B" stroke-width="2.6"/>
-          <circle cx="158" cy="67" r="7.5" fill="#FFFDF9" stroke="#1E1D1B" stroke-width="2.6"/>
-        </g>
-      </svg>`;
-    }
-    if (kind === 'weeds') {
-      return `<svg width="210" height="126" viewBox="0 0 210 126" aria-hidden="true">
-        <text x="24" y="34" font-family="monospace" font-size="12" font-weight="bold" fill="#57534E">03:14 AM</text>
-        <!-- Sprouts -->
-        <g class="illo-sprout">
-          <path d="M105 62 C105 44, 100 34, 106 24" stroke="#1E1D1B" stroke-width="2.8" stroke-linecap="round" fill="none"/>
-          <ellipse cx="99" cy="24" rx="7" ry="4" transform="rotate(-25 99 24)" fill="#86EFAC" stroke="#1E1D1B" stroke-width="2.2"/>
-          <ellipse cx="112" cy="22" rx="7" ry="4" transform="rotate(20 112 22)" fill="#86EFAC" stroke="#1E1D1B" stroke-width="2.2"/>
-        </g>
-        <path d="M80 68 C76 55, 70 50, 68 44" stroke="#1E1D1B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-        <circle cx="67" cy="42" r="4" fill="#FDE047" stroke="#1E1D1B" stroke-width="2"/>
-        <path d="M130 68 C135 56, 140 52, 143 45" stroke="#1E1D1B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-        <!-- Sleepy head peeking from bottom -->
-        <path d="M52 124 C54 78, 156 78, 158 124 Z" fill="#FFFDF9" stroke="#1E1D1B" stroke-width="3"/>
-        <path d="M80 100 Q87 105 94 100 M116 100 Q123 105 130 100" stroke="#1E1D1B" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-        <circle cx="75" cy="91" r="8" fill="none" stroke="#D6D3D1" stroke-width="1.8"/>
-        <circle cx="135" cy="91" r="8" fill="none" stroke="#D6D3D1" stroke-width="1.8"/>
-      </svg>`;
-    }
-    return `<svg width="210" height="126" viewBox="0 0 210 126" aria-hidden="true">
-      <!-- Dashed trajectory arc -->
-      <path d="M68 72 Q108 22 146 66" stroke="#1E1D1B" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
-      <!-- Crumpled paper ball -->
-      <g class="illo-paperball">
-        <polygon points="48,66 58,54 74,57 80,71 71,84 54,82" fill="#FFFDF9" stroke="#1E1D1B" stroke-width="2.6" stroke-linejoin="round"/>
-        <path d="M56 64 L63 69 M71 63 L66 70" stroke="#1E1D1B" stroke-width="2"/>
-        <circle cx="59" cy="73" r="1.8" fill="#1E1D1B"/>
-        <circle cx="69" cy="73" r="1.8" fill="#1E1D1B"/>
-      </g>
-      <!-- Silver trash bin with eyes -->
-      <path d="M132 58 H174 L168 106 H138 Z" fill="#E6E8EC" stroke="#1E1D1B" stroke-width="2.6" stroke-linejoin="round"/>
-      <ellipse cx="153" cy="58" rx="21" ry="5" fill="#CBD5E1" stroke="#1E1D1B" stroke-width="2.4"/>
-      <circle cx="147" cy="78" r="2.3" fill="#1E1D1B"/>
-      <circle cx="159" cy="78" r="2.3" fill="#1E1D1B"/>
-      <line x1="148" y1="88" x2="158" y2="88" stroke="#1E1D1B" stroke-width="2.3" stroke-linecap="round"/>
-    </svg>`;
+    return '';
   }
 
   function slugifyIdea(title) {
@@ -393,20 +314,11 @@ ${item.desc}
       });
     }
 
-    // 3. Always show quick "+ Add Slot" card at the end
-    const addSlot = document.createElement('button');
-    addSlot.type = 'button';
-    addSlot.className = 'add-slot-card';
-    addSlot.innerHTML = `
-      <div class="add-slot-plus">+</div>
-      <strong style="font-size:15px;margin-bottom:4px;">${t.addSlotTitle}</strong>
-      <span style="font-size:12.5px;max-width:210px;line-height:1.5;">${t.addSlotSub}</span>
-    `;
-    addSlot.addEventListener('click', () => {
-      WeirdKit.sfx.pop();
-      openIdeaModal(null);
-    });
-    grid.appendChild(addSlot);
+    if (currentFilter === 'incubator' && !incubators.length) {
+      const empty = document.createElement('p');
+      empty.textContent = lang === 'en' ? 'No notes saved in this browser.' : '这个浏览器里暂时没有随手记。';
+      grid.appendChild(empty);
+    }
   }
 
   function escapeHtml(str) {

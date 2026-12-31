@@ -13,12 +13,11 @@ weird-ideas-arcade/
 │   ├── ideas-registry.js         # 已上线互动小网页清单（新增作品只需在这里加一项）
 │   └── arcade.js                 # 主页交互、中英切换、随手记孵化箱、一键生成 AI 施工指令
 └── ideas/
+    ├── countdown/index.html     # #08 《跨年》
+    ├── lie/index.html           # #07 《撒谎》
     ├── siddhartha/index.html     # #06 《悉达多》（标签跑酷单行道 + 人设不符卡关 + 左右连滑三次破界到河边真结局）
     ├── tarot-draw/index.html     # #05 《直觉塔罗抽牌机》（78张梦幻水彩全牌组 + 双月眠猫统一卡背 + 全牌图鉴 + 大白话解读）
-    ├── love-duel/index.html      # #04 《恋爱怪题比大小》（17+6道怪题 + 同屏盲填翻牌 & 异地链接挑战 + 双人鉴定书）
-    ├── cut-to-fit/index.html     # #01 《强行合群积木》（活积木 + 剪刀虚线裁切 + 边角料桶）
-    ├── pluck-thoughts/index.html # #02 《凌晨三点拔杂念》（头顶拔除黑历史杂草 + 好梦开花）
-    └── crumple-toss/index.html   # #03 《废话揉纸团投篮》（写怪话揉成纸团 + 摇头风扇物理投篮）
+    └── love-duel/index.html      # #04 《恋爱怪题比大小》（17+6道怪题 + 同屏盲填翻牌 & 异地链接挑战 + 双人鉴定书）
 ```
 
 ---
@@ -51,4 +50,4 @@ weird-ideas-arcade/
 3. 打开仓库 **Settings → Pages**：
    - 在 **Build and deployment → Source** 选择 **`Deploy from a branch`**；
    - Branch 选择 **`main`** / **`/(root)`**，点击 **Save**。
-4. 等待约 1 分钟，你的专属脑洞游乐场就会正式上线，每个子想法也都会拥有像 `https://xxx.github.io/weird-arcade/ideas/cut-to-fit/` 这样可单独分享给朋友玩的链接！
+4. 等待约 1 分钟，你的专属脑洞游乐场就会正式上线，每个子想法也都会拥有像 `https://xxx.github.io/weird-arcade/ideas/countdown/` 这样可单独分享给朋友玩的链接！
