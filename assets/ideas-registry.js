@@ -28,11 +28,11 @@ window.ARCADE_IDEAS = [
     tag: '🔮 直觉占卜',
     tagEn: '🔮 Weird Tarot',
     title: '直觉塔罗抽牌机',
-    titleEn: 'Deadpan Tarot Draw',
-    desc: '心里默念一个小纠结，凭直觉抽一张手绘塔罗牌（完整 22 张大阿卡纳正逆位），不说玄学黑话，只给大白话建议。',
-    descEn: 'Think of a tiny dilemma and draw from all 22 Major Arcana (upright & reversed) with deadpan human-language readings.',
-    duration: '单张 / 三牌阵',
-    durationEn: '1 or 3 Cards',
+    titleEn: 'Dreamy 78-Card Tarot',
+    desc: '换上了整套 78 张梦幻水彩韦特全牌组与双月眠猫统一卡背（22 大阿卡纳 + 56 小阿卡纳正逆位），附全牌图鉴与大白话解读。',
+    descEn: 'Full 78-card dreamy watercolor Rider-Waite deck with a unified cat-and-moon back, gallery view & deadpan readings.',
+    duration: '78张全牌 · 含图鉴',
+    durationEn: '78 Cards · Gallery',
     illustration: 'tarot'
   },
   {

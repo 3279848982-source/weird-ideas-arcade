@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>#05 直觉塔罗抽牌机 · Minimalist Weird Tarot</title>
+  <title>#05 直觉塔罗抽牌机 · 78张梦幻水彩全牌组</title>
   <style>
     :root {
       --paper: #FAF8F3;
@@ -33,9 +33,9 @@
     button, input { font-family: inherit; color: inherit; }
 
     .wrap {
-      max-width: 780px;
+      max-width: 860px;
       margin: 0 auto;
-      padding: 68px 16px 52px;
+      padding: 68px 16px 56px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -43,17 +43,18 @@
 
     .header-box {
       text-align: center;
-      margin-bottom: 16px;
-      max-width: 540px;
+      margin-bottom: 14px;
+      max-width: 600px;
     }
     .header-box h1 {
       margin: 0 0 6px;
-      font-size: clamp(22px, 3.8vw, 28px);
+      font-size: clamp(22px, 3.8vw, 29px);
     }
     .header-box p {
       margin: 0;
       font-size: 13.5px;
       color: var(--ink-soft);
+      line-height: 1.5;
     }
 
     .ask-bar {
@@ -61,7 +62,7 @@
       max-width: 560px;
       display: flex;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
       justify-content: center;
     }
@@ -71,7 +72,7 @@
       background: var(--card);
       border: 2px solid var(--ink);
       border-radius: 999px;
-      padding: 8px 16px;
+      padding: 9px 16px;
       font-size: 13.5px;
       outline: none;
       box-shadow: 2px 2px 0 var(--ink);
@@ -81,11 +82,18 @@
       box-shadow: 3px 3px 0 var(--lavender), 3px 3px 0 1.5px var(--ink);
     }
 
+    .control-rows {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 18px;
+      width: 100%;
+    }
     .spread-bar {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 20px;
       flex-wrap: wrap;
       justify-content: center;
     }
@@ -94,8 +102,8 @@
       border: 2px solid var(--ink);
       border-radius: var(--pill);
       box-shadow: 2.2px 2.2px 0 var(--ink);
-      padding: 6px 14px;
-      font-size: 13px;
+      padding: 6px 13px;
+      font-size: 12.8px;
       font-weight: 800;
       cursor: pointer;
       user-select: none;
@@ -115,17 +123,20 @@
     .pill-btn.butter {
       background: var(--butter);
     }
+    .pill-btn.mint {
+      background: var(--mint);
+    }
 
-    /* ---------- Deck Row (Face-down cards to pick from) ---------- */
+    /* ---------- Deck Stage (Unified Watercolor Card Backs) ---------- */
     .deck-stage {
       width: 100%;
       background: var(--card);
       border: 2.3px solid var(--ink);
       border-radius: var(--sketch);
       box-shadow: 4.5px 4.5px 0 var(--ink);
-      padding: 22px 16px 24px;
+      padding: 20px 18px 24px;
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
     .pick-hint {
       font-size: 13.5px;
@@ -133,52 +144,95 @@
       margin: 0 0 16px;
       color: var(--ink);
     }
+
+    /* Full 78-card overlapping spread vs 22-card spaced spread */
     .fan-grid {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
-      max-width: 660px;
+      max-width: 760px;
       margin: 0 auto;
+      padding: 6px 10px 2px;
     }
+    .fan-grid.pool-78 {
+      gap: 8px 0;
+    }
+    .fan-grid.pool-22 {
+      gap: 10px;
+    }
+
     .back-card {
-      width: 58px;
-      height: 92px;
-      background: var(--lavender);
-      border: 2.2px solid var(--ink);
-      border-radius: 10px;
-      box-shadow: 2.2px 2.2px 0 var(--ink);
+      width: 56px;
+      height: 75px;
+      padding: 2px;
+      background: #F4EFE6;
+      border: 1.9px solid var(--ink);
+      border-radius: 8px;
+      box-shadow: 2px 2px 0 rgba(30, 29, 27, 0.85);
       cursor: pointer;
       position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease, opacity 0.2s ease;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: transform 0.17s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.17s ease, opacity 0.2s ease;
     }
-    .back-card:hover {
-      transform: translateY(-10px) rotate(-2deg);
-      background: var(--butter);
+    .fan-grid.pool-78 .back-card {
+      margin: 0 -6.5px;
+    }
+    .fan-grid.pool-22 .back-card {
+      width: 66px;
+      height: 88px;
+      border-radius: 9px;
+    }
+    .back-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 5px;
+      display: block;
+      pointer-events: none;
+    }
+    .back-card:hover,
+    .back-card:focus-visible {
+      transform: translateY(-13px) scale(1.14) rotate(-1.5deg);
+      z-index: 30;
+      box-shadow: 4px 8px 14px rgba(30, 29, 27, 0.28), 0 0 0 1.5px var(--butter);
+      outline: none;
     }
     .back-card.picked {
-      opacity: 0.22;
+      opacity: 0.16;
       pointer-events: none;
-      transform: scale(0.92);
+      transform: scale(0.88);
+      box-shadow: none;
     }
     .back-card.shuffling {
-      animation: shuffleWiggle 0.36s ease;
+      animation: shuffleWiggle 0.38s ease;
     }
     @keyframes shuffleWiggle {
       0% { transform: translateY(0) rotate(0); }
-      35% { transform: translateY(-8px) rotate(6deg); }
-      70% { transform: translateY(4px) rotate(-5deg); }
+      35% { transform: translateY(-9px) rotate(5deg); }
+      70% { transform: translateY(4px) rotate(-4deg); }
       100% { transform: translateY(0) rotate(0); }
+    }
+
+    @media (max-width: 520px) {
+      .back-card {
+        width: 46px;
+        height: 62px;
+      }
+      .fan-grid.pool-78 .back-card {
+        margin: 0 -5px;
+      }
+      .fan-grid.pool-22 .back-card {
+        width: 56px;
+        height: 75px;
+      }
     }
 
     /* ---------- Reading Result Cards ---------- */
     .reading-grid {
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(252px, 1fr));
       gap: 18px;
       margin-bottom: 18px;
     }
@@ -192,11 +246,19 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      animation: flipReveal 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: flipReveal 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     @keyframes flipReveal {
       from { opacity: 0; transform: rotateY(80deg) scale(0.94); }
       to { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+    .top-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 11px;
     }
     .slot-badge {
       font-size: 11.5px;
@@ -205,38 +267,61 @@
       border: 1.5px solid var(--ink);
       border-radius: 999px;
       padding: 2px 10px;
-      margin-bottom: 10px;
     }
-    .art-frame {
-      width: 136px;
-      height: 188px;
-      border: 2.2px solid var(--ink);
+    .suit-badge {
+      font-size: 11px;
+      font-weight: 800;
+      background: #FAF6EE;
+      border: 1.4px solid #C8C1B4;
+      border-radius: 999px;
+      padding: 2px 9px;
+      color: var(--ink-soft);
+    }
+
+    .art-mat {
+      width: 188px;
+      height: 250px;
+      padding: 6px;
+      background: #F7F2E8;
+      border: 2.3px solid var(--ink);
       border-radius: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 8px;
-      margin-bottom: 12px;
+      box-shadow: 3.5px 3.5px 0 var(--ink);
+      margin-bottom: 8px;
       position: relative;
-      box-shadow: inset 0 0 0 3px #FFFDF9;
+      cursor: default;
+      transition: transform 0.18s ease;
     }
-    .art-inner-svg {
-      transition: transform 0.25s ease;
+    .art-mat:has(.reversed) {cursor:pointer}
+    .art-mat:hover {
+      transform: translateY(-2px);
     }
-    .art-inner-svg.reversed {
+    .tarot-face-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 9px;
+      display: block;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tarot-face-img.reversed {
       transform: rotate(180deg);
     }
-    .roman-num {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px;
-      font-weight: 900;
+    .tarot-face-img.reversed.peek-upright {
+      transform: rotate(0deg);
     }
+    .peek-note {
+      font-size: 11px;
+      color: var(--ink-soft);
+      margin: 0 0 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
     .card-name-row {
       display: flex;
       align-items: center;
       gap: 7px;
-      margin-bottom: 8px;
+      margin-bottom: 3px;
       flex-wrap: wrap;
       justify-content: center;
     }
@@ -244,6 +329,13 @@
       font-size: 19px;
       font-weight: 900;
       margin: 0;
+    }
+    .card-en {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin: 0 0 8px;
+      letter-spacing: 0.03em;
     }
     .orient-tag {
       font-size: 11.5px;
@@ -257,14 +349,14 @@
       background: var(--blush);
     }
     .kw-line {
-      font-size: 12px;
+      font-size: 12.2px;
       font-weight: 800;
       color: var(--ink-soft);
       margin-bottom: 10px;
     }
     .meaning-text {
       font-size: 13.5px;
-      line-height: 1.62;
+      line-height: 1.64;
       color: var(--ink);
       margin: 0 0 12px;
       text-align: left;
@@ -281,275 +373,230 @@
       color: var(--ink-soft);
       margin-top: auto;
     }
+
+    /* ---------- 78-Card Gallery Modal ---------- */
+    .gallery-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 29, 27, 0.52);
+      backdrop-filter: blur(3px);
+      z-index: 1100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 12px;
+    }
+    .gallery-backdrop.open {
+      display: flex;
+    }
+    .gallery-modal {
+      width: 100%;
+      max-width: 880px;
+      max-height: 88vh;
+      background: var(--paper);
+      border: 2.5px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 6px 6px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .gallery-head {
+      padding: 15px 18px 12px;
+      background: var(--card);
+      border-bottom: 2px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .gallery-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 900;
+    }
+    .gallery-tabs {
+      padding: 10px 16px;
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      background: #F5F1E8;
+      border-bottom: 1.5px solid var(--line);
+    }
+    .gal-tab {
+      background: var(--card);
+      border: 1.7px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .gal-tab.active {
+      background: var(--butter);
+    }
+    .gallery-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 14px;
+    }
+    .gal-item {
+      background: var(--card);
+      border: 1.8px solid var(--ink);
+      border-radius: 12px;
+      padding: 7px 7px 9px;
+      box-shadow: 2.2px 2.2px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .gal-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 3.5px 4.5px 0 var(--ink);
+    }
+    .gal-item img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1px solid #DFDAD0;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .gal-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+    .gal-sub {
+      font-size: 10.5px;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+    body:has(.gallery-backdrop.open) { overflow: hidden; }
+    .gallery-body { min-height:0; overscroll-behavior:contain; }
+    .gallery-modal { max-height:92dvh; }
+    .gal-item { font:inherit; }
+    .slot-badge { overflow-wrap:anywhere; }
+    .reading-grid {scroll-margin-top:68px}
+    .tarot-face-img, .gal-item img {object-fit:contain}
+    @media(max-width:540px) {
+      .gallery-head { flex-wrap:nowrap; padding:10px; }
+      .gallery-head h2 {font-size:14px}
+      #btn-close-gallery {white-space:nowrap}
+      .gallery-tabs {padding:8px 10px;gap:6px}
+      .gal-tab {font-size:11px;padding:5px 8px}
+      .gallery-body {padding:10px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .fan-grid.pool-78 {display:grid;grid-template-columns:repeat(13,1fr);gap:5px 0;padding:0}
+      .fan-grid.pool-78 .back-card {width:140%;height:auto;aspect-ratio:3/4;margin:0 -20%;padding:1px;border-radius:5px}
+      .fan-grid.pool-78 .back-card img {border-radius:3px}
+      .pill-btn {font-size:12px;padding:7px 10px}
+      .deck-stage {padding:14px}
+    }
+    @media(max-height:480px) {
+      .gallery-head {padding:4px 10px; flex-wrap:nowrap}
+      .gallery-head h2 {font-size:13px}
+      .gallery-tabs {flex-wrap:nowrap;overflow-x:auto;padding:5px}
+      .gal-tab {white-space:nowrap}
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="header-box">
       <h1>🔮 直觉塔罗抽牌机</h1>
-      <p>22 张大阿卡纳完整牌组（含正逆位）· 不说玄学黑话，只说人话</p>
+      <p>78 张梦幻水彩韦特全牌组（22 大阿卡纳 + 56 小阿卡纳 · 含正逆位）· 不说玄学黑话，只说人话</p>
     </div>
 
     <div class="ask-bar">
       <input class="ask-input" id="question-input" type="text" maxlength="40" placeholder="心里默念或写下你想问的小事（不写也能直接抽）…" />
     </div>
 
-    <div class="spread-bar">
-      <button type="button" class="pill-btn active" id="mode-1">🃏 抽 1 张（直觉秒看）</button>
-      <button type="button" class="pill-btn" id="mode-3">✨ 抽 3 张（过去 · 现在 · 未来）</button>
-      <button type="button" class="pill-btn butter" id="btn-shuffle">🔀 洗牌重摆</button>
-      <button type="button" class="pill-btn" id="btn-quick-draw">🎲 帮我随机抽</button>
+    <div class="control-rows">
+      <div class="spread-bar">
+        <button type="button" class="pill-btn active" id="mode-1">🃏 抽 1 张（直觉秒看）</button>
+        <button type="button" class="pill-btn" id="mode-3">✨ 抽 3 张（过去 · 现在 · 未来）</button>
+        <button type="button" class="pill-btn active" id="pool-all">🌙 完整 78 张全牌</button>
+        <button type="button" class="pill-btn" id="pool-major">⭐ 仅 22 张大阿卡纳</button>
+      </div>
+      <div class="spread-bar">
+        <button type="button" class="pill-btn butter" id="btn-shuffle">🔀 洗牌重摆</button>
+        <button type="button" class="pill-btn" id="btn-quick-draw">🎲 帮我随机抽</button>
+        <button type="button" class="pill-btn mint" id="btn-gallery">📖 浏览 78 张全牌图鉴</button>
+      </div>
     </div>
 
-    <!-- Face-Down Card Deck -->
+    <!-- Face-Down Card Deck with Unified Card Back -->
     <section class="deck-stage" id="deck-stage">
-      <p class="pick-hint" id="pick-hint">凭第一直觉，从下面点选 1 张牌：</p>
-      <div class="fan-grid" id="fan-grid"></div>
+      <p class="pick-hint" id="pick-hint">凭第一直觉，从下面 78 张盖着的塔罗牌里点选 1 张：</p>
+      <div class="fan-grid pool-78" id="fan-grid"></div>
     </section>
 
     <!-- Revealed Cards -->
     <section class="reading-grid" id="reading-grid"></section>
   </div>
 
+  <!-- 78-Card Complete Art & Meaning Gallery Modal -->
+  <div class="gallery-backdrop" id="gallery-backdrop" role="dialog" aria-modal="true" aria-labelledby="gallery-title">
+    <div class="gallery-modal">
+      <div class="gallery-head">
+        <h2 id="gallery-title">📖 梦幻水彩塔罗 · 78 张全牌组 &amp; 统一卡背图鉴</h2>
+        <button type="button" class="pill-btn" id="btn-close-gallery">✕ 关闭</button>
+      </div>
+      <div class="gallery-tabs" id="gallery-tabs">
+        <button type="button" class="gal-tab active" data-suit="all">全部牌面 (78 + 卡背)</button>
+        <button type="button" class="gal-tab" data-suit="major">🌟 大阿卡纳 (22)</button>
+        <button type="button" class="gal-tab" data-suit="cups">🏆 圣杯组 (14)</button>
+        <button type="button" class="gal-tab" data-suit="wands">🔥 权杖组 (14)</button>
+        <button type="button" class="gal-tab" data-suit="swords">⚔️ 宝剑组 (14)</button>
+        <button type="button" class="gal-tab" data-suit="pents">🪙 星币组 (14)</button>
+      </div>
+      <div class="gallery-body" id="gallery-body"></div>
+    </div>
+  </div>
+
   <script src="../../assets/shared-kit.js"></script>
+  <script src="./tarot-data.js"></script>
   <script>
     (function () {
-      /* 22 Major Arcana Cards with Upright & Reversed human-friendly readings */
-      const TAROT_CARDS = [
-        {
-          num: '0', name: '愚者', en: 'The Fool', bg: '#FFF1B8', icon: 'sun_sprout',
-          upKw: '轻装上阵 · 直觉出发 · 不想太多',
-          up: '现在最适合「先干了再说」。别被还没发生的困难吓住，带着一点莽撞的好奇心迈出第一步，反而会有意外惊喜。',
-          revKw: '三分钟热度 · 踩空警告 · 别太上头',
-          rev: '先停一下脚步！你可能漏看了一个很明显的坑。冲动下单、冲动表白或裸辞之前，先睡一觉冷静冷静。',
-          tip: '宜：尝试新鲜小事 / 忌：脑子一热梭哈'
-        },
-        {
-          num: 'I', name: '魔术师', en: 'The Magician', bg: '#FFE4EC', icon: 'wand',
-          upKw: '手牌齐全 · 创造力爆棚 · 主动出击',
-          up: '你手头的资源和能力其实已经够用了！别再等所谓的“完美时机”，现在主动开口或动手推进，成功率极高。',
-          revKw: '光说不练 · 精力分散 · 小心画饼',
-          rev: '想法太多但迟迟没落地，或者要注意身边有人在给你画大饼。今天先把一件最小的事做完就赢了。',
-          tip: '宜：把想法落地动手 / 忌：同时开五个坑'
-        },
-        {
-          num: 'II', name: '女祭司', en: 'High Priestess', bg: '#E2E8FF', icon: 'moon',
-          upKw: '第六感超准 · 保持安静 · 观察局势',
-          up: '你的直觉今天非常准！如果觉得哪件事“怪怪的”，那就相信你的第六感，先看破不说破，静观其变最聪明。',
-          revKw: '想太多内耗 · 情绪敏感 · 别钻牛角尖',
-          rev: '容易在脑子里自己演完八十集连续剧。别靠猜去脑补别人的意思，去洗个热水澡早点睡比胡思乱想管用。',
-          tip: '宜：听从第一直觉 / 忌：深夜脑补内耗'
-        },
-        {
-          num: 'III', name: '女皇', en: 'The Empress', bg: '#FFDAD3', icon: 'flower',
-          upKw: '丰盛舒服 · 被偏爱 · 好好享受',
-          up: '今天适合对自己好一点！吃顿好的、买件喜欢的小东西，感情和人际上也容易感受到温柔的照顾和回应。',
-          revKw: '摆烂过度 · 钱包漏风 · 懒癌发作',
-          rev: '小心因为嘴馋或报复性消费让钱包受伤，或者在沙发上瘫太久导致正事拖延。适度犒劳，别彻底躺平。',
-          tip: '宜：吃顿美食犒劳自己 / 忌：冲动清空购物车'
-        },
-        {
-          num: 'IV', name: '皇帝', en: 'The Emperor', bg: '#FDE68A', icon: 'crown',
-          upKw: '稳住阵脚 · 秩序感 · 靠谱掌控',
-          up: '靠逻辑和执行力赢麻的一天。列个小清单按部就班推进，不管是搞定工作还是拿主意，你都能稳稳控场。',
-          revKw: '太死板 · 硬刚吃亏 · 别钻牛角尖',
-          rev: '别太固执或者跟人硬碰硬啦！稍微放软一点语气、留点弹性空间，事情反而能顺畅解决。',
-          tip: '宜：列计划稳步推进 / 忌：跟人嘴硬较劲'
-        },
-        {
-          num: 'V', name: '教皇', en: 'The Hierophant', bg: '#E7E5E4', icon: 'key',
-          upKw: '贵人指路 · 走稳妥路线 · 靠谱建议',
-          up: '遇到卡壳不妨去问问有经验的前辈或靠谱朋友，按成熟稳妥的老办法来走，今天不踩雷就是最大的捷径。',
-          revKw: '打破常规 · 不想合群 · 换个野路子',
-          rev: '旧规矩有点束缚住你了。如果标准答案走不通，不妨试试你自己的奇葩小妙招，没准有奇效。',
-          tip: '宜：请教靠谱的人 / 忌：盲目跟风随大流'
-        },
-        {
-          num: 'VI', name: '恋人', en: 'The Lovers', bg: '#FFE4EC', icon: 'heart',
-          upKw: '双向奔赴 · 默契升温 · 真心选择',
-          up: '关系与沟通非常顺畅的一张好牌！如果是问感情，互动会有甜甜的火花；如果是做决定，选你真心喜欢的那个。',
-          revKw: '选择困难 · 频道没对上 · 别勉强',
-          rev: '沟通容易出现小误会，或者在两个选项之间反复横跳。先别急着拍板，把真实想法摊开说清楚。',
-          tip: '宜：主动发消息聊天 / 忌：口是心非让人猜'
-        },
-        {
-          num: 'VII', name: '战车', en: 'The Chariot', bg: '#DBEAFE', icon: 'star_shield',
-          upKw: '一路狂飙 · 拿下目标 · 冲劲十足',
-          up: '胜负欲和行动力拉满！只要认准方向猛冲一把，之前卡住的进度条很快就能推过去。',
-          revKw: '方向盘打滑 · 急躁翻车 · 先踩刹车',
-          rev: '越急越容易出错（比如忘带钥匙或发错群）。稍微松一松油门，确认方向对了再使劲。',
-          tip: '宜：集中火力速战速决 / 忌：路怒式暴躁催促'
-        },
-        {
-          num: 'VIII', name: '力量', en: 'Strength', bg: '#FEF3C7', icon: 'cat',
-          upKw: '温柔拿捏 · 以柔克刚 · 内心强大',
-          up: '就像顺毛撸一只傲娇小猫一样，不用靠吼也不用硬刚，用耐心和温和的态度就能把棘手局面轻松拿捏。',
-          revKw: '电量不足 · 有点怂了 · 别否定自己',
-          rev: '今天精神电量有点低，容易怀疑自己行不行。其实你比想象中能扛，先充会儿电再上场就好。',
-          tip: '宜：温柔顺毛沟通 / 忌：自我怀疑泄气'
-        },
-        {
-          num: 'IX', name: '隐士', en: 'The Hermit', bg: '#E5E7EB', icon: 'lantern',
-          upKw: '独处充电 · 闷声想通 · 远离喧嚣',
-          up: '先把无效社交静音吧！今天特别适合一个人戴上耳机待会儿，很多纠结的事安静下来一下子就想通了。',
-          revKw: '过度封闭 · 憋在心里 · 出来透透气',
-          rev: '一个人闷太久容易越想越丧。下楼买杯喝的晒晒太阳，或者找个熟人扯两句闲篇吧。',
-          tip: '宜：留点独处发呆时间 / 忌：关起门生闷气'
-        },
-        {
-          num: 'X', name: '命运之轮', en: 'Wheel of Fortune', bg: '#FFF1B8', icon: 'wheel',
-          upKw: '好运转折 · 顺水推舟 · 巧合惊喜',
-          up: '风向开始往好的那边转啦！留意今天突然冒出来的新机会、偶遇或灵光一闪，顺着走会有好运气。',
-          revKw: '小插曲打乱 · 暂缓折腾 · 顺其自然',
-          rev: '计划可能赶不上小变化（比如临时改期或排队很久）。别跟运气较劲，既来之则安之反而省心。',
-          tip: '宜：顺势而为接住好运 / 忌：强求百分百按剧本走'
-        },
-        {
-          num: 'XI', name: '正义', en: 'Justice', bg: '#DDF2E3', icon: 'scale',
-          upKw: '一分耕耘一分收获 · 理性公道 · 清算时刻',
-          up: '非常讲道理的一张牌：你之前付出的努力会得到公正回报；做决定时把利弊列在纸上，理性选最划算的。',
-          revKw: '心里不平衡 · 偏心纠结 · 别较真对错',
-          rev: '有些小事没法算得那么绝对公平，太计较谁多付出了一点只会让自己心累，放宽心。',
-          tip: '宜：客观权衡利弊 / 忌：带着情绪翻旧账'
-        },
-        {
-          num: 'XII', name: '倒吊人', en: 'The Hanged Man', bg: '#E0F2FE', icon: 'upside',
-          upKw: '换个角度 · 以退为进 · 等待时机',
-          up: '如果正面死磕推不动，不如把手机倒过来看——换个脑回路，或者干脆先晾一晾，答案自己会浮出来。',
-          revKw: '白白委屈 · 无谓死撑 · 该放手就放',
-          rev: '别再做感动自己却没结果的牺牲啦！如果一件事让你一直憋屈，及时止损抽身才是大智慧。',
-          tip: '宜：换个清奇角度看问题 / 忌：苦情戏式死撑'
-        },
-        {
-          num: 'XIII', name: '死神', en: 'Death', bg: '#F3E8FF', icon: 'leaf',
-          upKw: '旧篇翻页 · 断舍离 · 彻底翻新',
-          up: '别被名字吓到！它代表超爽的「断舍离」——果断结束一段烂摊子、删掉过期念头，新故事马上就腾出地方了。',
-          revKw: '拖泥带水 · 舍不得删 · 卡在过渡期',
-          rev: '明明知道该翻篇了却还在留恋旧习惯。狠下心把桌面、购物车或心里早该清掉的杂物清一清吧！',
-          tip: '宜：断舍离与翻篇重启 / 忌：抱着过去不撒手'
-        },
-        {
-          num: 'XIV', name: '节制', en: 'Temperance', bg: '#DDF2E3', icon: 'cup',
-          upKw: '刚刚好 · 舒适平衡 · 温和调和',
-          up: '不急不躁、节奏超舒服的状态。工作和摸鱼五五开，沟通也能找到让双方都舒服的折中方案。',
-          revKw: '作息失衡 · 忽冷忽热 · 过犹不及',
-          rev: '最近是不是要么暴饮暴食熬大夜、要么焦虑过度？把生活节奏往回收一收，喝杯温水缓一缓。',
-          tip: '宜：劳逸结合半糖主义 / 忌：极端熬夜或暴食'
-        },
-        {
-          num: 'XV', name: '恶魔', en: 'The Devil', bg: '#FFE4E6', icon: 'imp',
-          upKw: '致命诱惑 · 沉迷上头 · 欲望拉满',
-          up: '小心让你疯狂上头的东西（可能是短视频、宵夜、氪金，或者一段明知危险却上头的暧昧）！快乐很真实，但记得设个闹钟停手。',
-          revKw: '清醒下头 · 戒断成功 · 摆脱束缚',
-          rev: '恭喜！你正在从某个消耗你的坏习惯或内耗关系里清醒过来，「突然下头」有时候是宇宙在保护你。',
-          tip: '宜：设个停手小闹钟 / 忌：明知是坑还往里跳'
-        },
-        {
-          num: 'XVI', name: '高塔', en: 'The Tower', bg: '#FED7AA', icon: 'bolt',
-          upKw: '突发反转 · 打破幻想 · 不破不立',
-          up: '可能会有个意料之外的小突发状况把原计划敲碎了——但换个角度想，本来就不稳的泡沫早点戳破反而是好事！',
-          revKw: '虚惊一场 · 及时补救 · 涉险过关',
-          rev: '虽然过程有点惊心动魄，但好在只是虚惊一场，现在赶紧打个补丁还能稳住局面。',
-          tip: '宜：提前备个 Plan B / 忌：玻璃心崩心态'
-        },
-        {
-          num: 'XVII', name: '星星', en: 'The Star', bg: '#E0F2FE', icon: 'star',
-          upKw: '心想事成 · 治愈回血 · 灵感闪耀',
-          up: '非常温柔闪亮的一张吉牌！之前的阴霾正在散去，你期待的那件事很有希望成真，脑子里还会冒出超棒的新点子。',
-          revKw: '期待过高 · 小小失落 · 脚踏实地',
-          rev: '别把滤镜开得太厚，免得现实跟想象差一点点就失落。把愿望拆成今天能做到的小步子就好。',
-          tip: '宜：许愿、搞创作记脑洞 / 忌：给自己泼冷水'
-        },
-        {
-          num: 'XVIII', name: '月亮', en: 'The Moon', bg: '#EDE9FE', icon: 'crescent',
-          upKw: '雾里看花 · 暧昧不明 · 先别急下结论',
-          up: '事情还有一半藏在迷雾里没看清呢。如果感觉对方态度忽明忽暗，先别急着下定论，让子弹再飞一会儿。',
-          revKw: '迷雾散开 · 真相水落石出 · 不再纠结',
-          rev: '之前让你猜来猜去睡不着的事，很快就要看清真相了。看清楚之后反而一点都不慌了。',
-          tip: '宜：留心细节慢慢观察 / 忌：半夜听伤感歌瞎想'
-        },
-        {
-          num: 'XIX', name: '太阳', en: 'The Sun', bg: '#FFF1B8', icon: 'big_sun',
-          upKw: '大吉大利 · 坦荡开心 · 阴霾全消',
-          up: '全牌组最快乐的阳光大奖！纠结的事会迎刃而解，人际和恋爱都明朗温暖，大大方方去展示你自己吧！',
-          revKw: '小乌云遮太阳 · 延迟快乐 · 别死要面子',
-          rev: '整体还是好的，只是稍微晚一点点兑现，或者别为了撑面子硬装开心。晒晒太阳心情就回来啦。',
-          tip: '宜：自信出门晒太阳 / 忌：躲在角落闷闷不乐'
-        },
-        {
-          num: 'XX', name: '审判', en: 'Judgment', bg: '#DCFCE7', icon: 'bell',
-          upKw: '关键回响 · 觉醒拍板 · 尘埃落定',
-          up: '之前等待的消息、考试或面试结果很快会有回音；也有可能是某件旧事重新找上门，给你一次彻底搞定它的机会。',
-          revKw: '逃避面对 · 犹豫不决 · 别装睡啦',
-          rev: '闹钟已经响了就别再按贪睡键啦！心里明明知道正确答案是什么，勇敢拍板就行。',
-          tip: '宜：果断做决定收尾 / 忌：拖延装作没看见'
-        },
-        {
-          num: 'XXI', name: '世界', en: 'The World', bg: '#DDF2E3', icon: 'world',
-          upKw: '圆满通关 · 大功告成 · 开启新地图',
-          up: '完美闭环的一张满级牌！你正在操心的阶段即将圆满收官，值得好好庆祝一下，准备解锁下一张新地图吧！',
-          revKw: '临门一脚 · 差最后1% · 别半途松劲',
-          rev: '距离通关只差最后一点点收尾工作了！把最后那个小尾巴利索扫完，就能安心撒花啦。',
-          tip: '宜：圆满收尾庆祝一下 / 忌：最后一步草率烂尾'
-        }
-      ];
+      const ALL_CARDS = window.TAROT_DECK_DATA || [];
+      function cardImg(id) { return './cards/' + id + '.jpg'; }
+
+      const SUIT_NAMES = {
+        major: '🌟 大阿卡纳',
+        cups: '🏆 圣杯 · 情感',
+        wands: '🔥 权杖 · 行动',
+        swords: '⚔️ 宝剑 · 思维',
+        pents: '🪙 星币 · 现实'
+      };
 
       let spreadSize = 1; // 1 | 3
+      let poolMode = 'all'; // 'all' (78) | 'major' (22)
       let deck = [];
       let pickedCards = [];
+      let gallerySuit = 'all';
+      let previewing = false;
+      function returnToDraw() {
+        if (!previewing) return;
+        previewing = false;
+        const grid = document.getElementById('reading-grid');
+        grid.replaceChildren();
+        pickedCards.forEach((slot, i) => appendRevealedCard(slot, i));
+      }
 
       const SPREAD_LABELS_3 = ['① 过去 / 起因', '② 现在 / 处境', '③ 未来 / 走向'];
 
-      /* Hand-drawn minimalist SVG artwork for each card motif */
-      function renderCardArtSVG(icon) {
-        const commonFace = `<circle cx="44" cy="52" r="2" fill="#1E1D1B"/><circle cx="56" cy="52" r="2" fill="#1E1D1B"/><path d="M46 59 Q50 62 54 59" stroke="#1E1D1B" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-        const arts = {
-          big_sun: `<circle cx="50" cy="52" r="22" fill="#FDE047" stroke="#1E1D1B" stroke-width="2.6"/>
-            <path d="M50 18 V24 M50 80 V86 M16 52 H22 M78 52 H84 M26 28 L31 33 M69 71 L74 76 M74 28 L69 33 M31 71 L26 76" stroke="#1E1D1B" stroke-width="2.5" stroke-linecap="round"/>
-            ${commonFace}`,
-          sun_sprout: `<circle cx="50" cy="56" r="20" fill="#FFFDF9" stroke="#1E1D1B" stroke-width="2.6"/>
-            <path d="M50 36 C50 24, 60 22, 63 26" stroke="#1E1D1B" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-            <ellipse cx="64" cy="25" rx="6" ry="3.5" fill="#86EFAC" stroke="#1E1D1B" stroke-width="2"/>
-            ${commonFace}`,
-          heart: `<path d="M50 76 C50 76, 22 57, 22 39 C22 28, 32 22, 42 28 C47 31, 50 36, 50 36 C50 36, 53 31, 58 28 C68 22, 78 28, 78 39 C78 57, 50 76, 50 76 Z" fill="#FDA4AF" stroke="#1E1D1B" stroke-width="2.6" stroke-linejoin="round"/>
-            <circle cx="43" cy="48" r="2.2" fill="#1E1D1B"/><circle cx="57" cy="48" r="2.2" fill="#1E1D1B"/>
-            <path d="M46 56 Q50 60 54 56" stroke="#1E1D1B" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
-          moon: `<path d="M58 24 C38 26, 26 44, 30 63 C34 78, 50 86, 66 80 C52 78, 44 64, 46 48 C47 36, 52 29, 58 24 Z" fill="#C7D2FE" stroke="#1E1D1B" stroke-width="2.6" stroke-linejoin="round"/>
-            <circle cx="66" cy="36" r="3" fill="#FEF08A" stroke="#1E1D1B" stroke-width="1.8"/>`,
-          crescent: `<circle cx="50" cy="52" r="23" fill="#DDD6FE" stroke="#1E1D1B" stroke-width="2.6"/>
-            <path d="M40 51 Q44 55 48 51 M53 51 Q57 55 61 51" stroke="#1E1D1B" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
-          star: `<polygon points="50,20 57,40 78,40 61,53 67,74 50,61 33,74 39,53 22,40 43,40" fill="#FDE047" stroke="#1E1D1B" stroke-width="2.5" stroke-linejoin="round"/>
-            ${commonFace}`,
-          cat: `<path d="M30 68 V34 L42 44 H58 L70 34 V68 C70 76, 30 76, 30 68 Z" fill="#FFFDF9" stroke="#1E1D1B" stroke-width="2.6" stroke-linejoin="round"/>
-            <circle cx="43" cy="55" r="2.2" fill="#1E1D1B"/><circle cx="57" cy="55" r="2.2" fill="#1E1D1B"/>
-            <path d="M46 62 Q50 65 53 62" stroke="#1E1D1B" stroke-width="2" fill="none" stroke-linecap="round"/>`,
-          bolt: `<rect x="34" y="42" width="32" height="40" rx="4" fill="#FFFDF9" stroke="#1E1D1B" stroke-width="2.6"/>
-            <polygon points="55,16 39,42 50,42 44,62 64,36 52,36" fill="#FACC15" stroke="#1E1D1B" stroke-width="2.3" stroke-linejoin="round"/>`,
-          wheel: `<circle cx="50" cy="52" r="24" fill="#FFFDF9" stroke="#1E1D1B" stroke-width="2.6"/>
-            <circle cx="50" cy="52" r="7" fill="#FDE047" stroke="#1E1D1B" stroke-width="2.2"/>
-            <path d="M50 28 V45 M50 59 V76 M26 52 H43 M57 52 H74" stroke="#1E1D1B" stroke-width="2.2"/>`,
-          wand: `<line x1="30" y1="76" x2="66" y2="30" stroke="#1E1D1B" stroke-width="3.5" stroke-linecap="round"/>
-            <circle cx="68" cy="28" r="7" fill="#FDE047" stroke="#1E1D1B" stroke-width="2.2"/>
-            <circle cx="36" cy="34" r="2.5" fill="#1E1D1B"/><circle cx="72" cy="54" r="2.5" fill="#1E1D1B"/>`,
-          flower: `<circle cx="50" cy="38" r="9" fill="#FBCFE8" stroke="#1E1D1B" stroke-width="2.2"/>
-            <circle cx="38" cy="50" r="9" fill="#FBCFE8" stroke="#1E1D1B" stroke-width="2.2"/>
-            <circle cx="62" cy="50" r="9" fill="#FBCFE8" stroke="#1E1D1B" stroke-width="2.2"/>
-            <circle cx="50" cy="62" r="9" fill="#FBCFE8" stroke="#1E1D1B" stroke-width="2.2"/>
-            <circle cx="50" cy="50" r="9" fill="#FDE047" stroke="#1E1D1B" stroke-width="2.2"/>`,
-          crown: `<polygon points="24,66 28,36 42,50 50,32 58,50 72,36 76,66" fill="#FDE047" stroke="#1E1D1B" stroke-width="2.6" stroke-linejoin="round"/>`,
-          lantern: `<rect x="37" y="36" width="26" height="36" rx="6" fill="#FEF08A" stroke="#1E1D1B" stroke-width="2.6"/>
-            <path d="M43 36 C43 27, 57 27, 57 36" stroke="#1E1D1B" stroke-width="2.4" fill="none"/>
-            <circle cx="50" cy="54" r="5" fill="#F97316"/>`,
-          scale: `<line x1="50" y1="24" x2="50" y2="76" stroke="#1E1D1B" stroke-width="2.8" stroke-linecap="round"/>
-            <line x1="26" y1="38" x2="74" y2="38" stroke="#1E1D1B" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M26 38 L20 56 H32 Z M74 38 L68 56 H80 Z" fill="#FFF1B8" stroke="#1E1D1B" stroke-width="2.2" stroke-linejoin="round"/>`,
-          imp: `<circle cx="50" cy="54" r="20" fill="#FECDD3" stroke="#1E1D1B" stroke-width="2.6"/>
-            <path d="M34 38 L28 24 L41 34 M66 38 L72 24 L59 34" fill="#1E1D1B" stroke="#1E1D1B" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M40 49 L46 52 M60 49 L54 52" stroke="#1E1D1B" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M43 62 Q50 67 57 62" stroke="#1E1D1B" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
-        };
-        const body = arts[icon] || `<circle cx="50" cy="52" r="22" fill="#FFFDF9" stroke="#1E1D1B" stroke-width="2.6"/>${commonFace}`;
-        return `<svg viewBox="0 0 100 104" width="96" height="100" aria-hidden="true">${body}</svg>`;
+      function getActivePool() {
+        if (poolMode === 'major') {
+          return ALL_CARDS.filter((c) => c.suit === 'major');
+        }
+        return ALL_CARDS;
       }
 
       function shuffleArray(arr) {
@@ -562,8 +609,10 @@
       }
 
       function buildDeck(animate) {
+        previewing = false;
         pickedCards = [];
-        deck = shuffleArray(TAROT_CARDS).map((card) => ({
+        const pool = getActivePool();
+        deck = shuffleArray(pool).map((card) => ({
           card,
           reversed: Math.random() < 0.38,
           picked: false
@@ -576,10 +625,11 @@
       function updatePickHint() {
         const remain = spreadSize - pickedCards.length;
         const hintEl = document.getElementById('pick-hint');
+        const totalCount = deck.length;
         if (remain <= 0) {
-          hintEl.textContent = '✨ 牌面已揭晓！（点上方「🔀 洗牌重摆」可再抽一局）';
+          hintEl.textContent = '✨ 牌面已揭晓！（点上方「🔀 洗牌重摆」或直接点任意牌背可再抽一局）';
         } else if (spreadSize === 1) {
-          hintEl.textContent = '凭第一直觉，从下面点选 1 张塔罗牌：';
+          hintEl.textContent = `凭第一直觉，从下面 ${totalCount} 张盖着的塔罗牌里点选 1 张：`;
         } else {
           hintEl.textContent = `请依次点选 ${spreadSize} 张牌（还差 ${remain} 张 · 当前抽：${SPREAD_LABELS_3[pickedCards.length]}）：`;
         }
@@ -587,27 +637,24 @@
 
       function renderFan(animate) {
         const grid = document.getElementById('fan-grid');
+        grid.className = 'fan-grid ' + (poolMode === 'major' ? 'pool-22' : 'pool-78');
         grid.innerHTML = '';
+        const backSrc = cardImg('back');
+
         deck.forEach((slot, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'back-card' + (slot.picked ? ' picked' : '') + (animate ? ' shuffling' : '');
-          btn.setAttribute('aria-label', `第 ${idx + 1} 张牌`);
-          btn.innerHTML = `
-            <svg width="34" height="54" viewBox="0 0 34 54" aria-hidden="true">
-              <rect x="2" y="2" width="30" height="50" rx="5" fill="none" stroke="#1E1D1B" stroke-width="1.4" stroke-dasharray="3 2"/>
-              <path d="M17 16 L20 24 L28 27 L20 30 L17 38 L14 30 L6 27 L14 24 Z" fill="#FFFDF9" stroke="#1E1D1B" stroke-width="1.6" stroke-linejoin="round"/>
-              <circle cx="17" cy="27" r="2" fill="#1E1D1B"/>
-            </svg>
-          `;
+          btn.setAttribute('aria-label', `第 ${idx + 1} 张盖着的塔罗牌`);
+          btn.innerHTML = `<img src="${backSrc}" alt="塔罗卡背" loading="eager" />`;
           btn.addEventListener('click', () => pickSlot(idx));
           grid.appendChild(btn);
         });
       }
 
       function pickSlot(idx) {
+        returnToDraw();
         if (pickedCards.length >= spreadSize) {
-          // Auto-reset & draw fresh if previous reading was already complete!
           buildDeck(false);
         }
         const slot = deck[idx];
@@ -623,43 +670,140 @@
         appendRevealedCard(slot, pickedCards.length - 1);
       }
 
-      function appendRevealedCard(slot, orderIdx) {
+      function formatDisplayTitle(c) {
+        if (c.suit === 'major') {
+          return `${c.num} · ${c.name}`;
+        }
+        return c.name;
+      }
+
+      function appendRevealedCard(slot, orderIdx, customBadge) {
         const c = slot.card;
         const rev = slot.reversed;
         const grid = document.getElementById('reading-grid');
         const qVal = document.getElementById('question-input').value.trim();
+        const faceSrc = cardImg(c.id);
 
         const el = document.createElement('article');
         el.className = 'tarot-reveal-card';
-        const slotTitle = spreadSize === 3
-          ? SPREAD_LABELS_3[orderIdx]
-          : (qVal ? `🔮 关于「${qVal}」` : '🃏 今日直觉指引');
+        const slotTitle = customBadge
+          ? customBadge
+          : (spreadSize === 3
+            ? SPREAD_LABELS_3[orderIdx]
+            : (qVal ? `🔮 关于「${qVal}」` : '🃏 今日直觉指引'));
 
         el.innerHTML = `
-          <span class="slot-badge">${escapeHtml(slotTitle)}</span>
-          <div class="art-frame" style="background:${c.bg}">
-            <span class="roman-num">${c.num}</span>
-            <div class="art-inner-svg ${rev ? 'reversed' : ''}">${renderCardArtSVG(c.icon)}</div>
-            <span class="roman-num" style="font-size:10px;">${c.en}</span>
+          <div class="top-badges">
+            <span class="slot-badge">${escapeHtml(slotTitle)}</span>
+            <span class="suit-badge">${SUIT_NAMES[c.suit] || '塔罗牌'}</span>
           </div>
+          <div class="art-mat" title="${rev ? '点击牌面可临时正立欣赏画作' : c.name}">
+            <img class="tarot-face-img ${rev ? 'reversed' : ''}" src="${faceSrc}" alt="${escapeHtml(c.name)}" />
+          </div>
+          ${rev ? '<p class="peek-note">🔄 逆位牌面已倒置（点画作可扶正欣赏细节）</p>' : ''}
           <div class="card-name-row">
-            <h2 class="card-name">${c.num} · ${c.name}</h2>
+            <h2 class="card-name">${escapeHtml(formatDisplayTitle(c))}</h2>
             <span class="orient-tag ${rev ? 'rev' : ''}">${rev ? '逆位 ↓' : '正位 ↑'}</span>
           </div>
-          <div class="kw-line">${rev ? c.revKw : c.upKw}</div>
-          <p class="meaning-text">${rev ? c.rev : c.up}</p>
-          <div class="tip-box">💡 ${c.tip}</div>
+          <p class="card-en">${escapeHtml(c.en)}</p>
+          <div class="kw-line">${escapeHtml(rev ? c.revKw : c.upKw)}</div>
+          <p class="meaning-text">${escapeHtml(rev ? c.rev : c.up)}</p>
+          <div class="tip-box">💡 ${escapeHtml(c.tip)}</div>
         `;
+
+        if (rev) {
+          const mat = el.querySelector('.art-mat');
+          const img = el.querySelector('.tarot-face-img');
+          const note = el.querySelector('.peek-note');
+          const togglePeek = () => {
+            WeirdKit.sfx.tok();
+            const peeking = img.classList.toggle('peek-upright');
+            if (note) {
+              note.textContent = peeking
+                ? '🔼 当前正立欣赏画作中（解读仍按逆位 ↓）'
+                : '🔄 逆位牌面已倒置（点画作可扶正欣赏细节）';
+            }
+          };
+          mat.addEventListener('click', togglePeek);
+          if (note) note.addEventListener('click', togglePeek);
+        }
+
         grid.appendChild(el);
-        setTimeout(() => {
-          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }, 60);
+        if (customBadge ? orderIdx === 0 : pickedCards.length === spreadSize) {
+          requestAnimationFrame(() => grid.scrollIntoView({behavior:'smooth',block:'start'}));
+        }
       }
 
       function escapeHtml(str) {
         return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
+      /* ---------- 78-Card Gallery Modal Logic ---------- */
+      function renderGallery() {
+        const body = document.getElementById('gallery-body');
+        body.replaceChildren();
+        body.scrollTop = 0;
+
+        if (gallerySuit === 'all') {
+          const backCard = document.createElement('button');
+          backCard.className = 'gal-item';
+          backCard.innerHTML = `
+            <img src="${cardImg('back')}" alt="统一对称卡背" loading="lazy" />
+            <div class="gal-title">🌙 统一塔罗卡背</div>
+            <div class="gal-sub">Card Back · 双月眠猫</div>
+          `;
+          backCard.addEventListener('click', () => {
+            WeirdKit.sfx.tok();
+            closeGallery();
+            buildDeck(true);
+          });
+          body.appendChild(backCard);
+        }
+
+        const list = gallerySuit === 'all'
+          ? ALL_CARDS
+          : ALL_CARDS.filter((c) => c.suit === gallerySuit);
+
+        list.forEach((c) => {
+          const item = document.createElement('button');
+          item.className = 'gal-item';
+          item.innerHTML = `
+            <img src="${cardImg(c.id)}" alt="${escapeHtml(c.name)}" loading="lazy" />
+            <div class="gal-title">${escapeHtml(formatDisplayTitle(c))}</div>
+            <div class="gal-sub">${escapeHtml(c.en)}</div>
+          `;
+          item.addEventListener('click', () => {
+            WeirdKit.sfx.pop(1.1);
+            closeGallery();
+            previewing = true;
+            const grid = document.getElementById('reading-grid');
+            grid.innerHTML = '';
+            appendRevealedCard({ card: c, reversed: false }, 0, '📖 图鉴牌面赏析（正位）');
+            appendRevealedCard({ card: c, reversed: true }, 1, '📖 图鉴逆位参考（逆位）');
+          });
+          body.appendChild(item);
+        });
+      }
+
+      function openGallery() {
+        WeirdKit.sfx.pop(1.05);
+        renderGallery();
+        document.getElementById('gallery-backdrop').classList.add('open');
+        document.getElementById('btn-close-gallery').focus();
+        document.querySelector('.wrap').inert = true;
+        document.querySelector('.wk-mininav').inert = true;
+      }
+
+      function closeGallery() {
+        document.getElementById('gallery-backdrop').classList.remove('open');
+        document.querySelector('.wrap').inert = false;
+        document.querySelector('.wk-mininav').inert = false;
+        document.getElementById('btn-gallery').focus({preventScroll:true});
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.querySelector('.gallery-backdrop.open')) closeGallery();
+      });
       // Controls
       document.getElementById('mode-1').addEventListener('click', () => {
         WeirdKit.sfx.tok();
@@ -677,6 +821,22 @@
         buildDeck(true);
       });
 
+      document.getElementById('pool-all').addEventListener('click', () => {
+        WeirdKit.sfx.tok();
+        poolMode = 'all';
+        document.getElementById('pool-all').classList.add('active');
+        document.getElementById('pool-major').classList.remove('active');
+        buildDeck(true);
+      });
+
+      document.getElementById('pool-major').addEventListener('click', () => {
+        WeirdKit.sfx.tok();
+        poolMode = 'major';
+        document.getElementById('pool-major').classList.add('active');
+        document.getElementById('pool-all').classList.remove('active');
+        buildDeck(true);
+      });
+
       document.getElementById('btn-shuffle').addEventListener('click', () => {
         WeirdKit.sfx.crumple();
         buildDeck(true);
@@ -688,6 +848,25 @@
         const avail = deck.map((s, i) => (!s.picked ? i : -1)).filter((i) => i >= 0);
         const picks = shuffleArray(avail).slice(0, need);
         picks.forEach((idx) => pickSlot(idx));
+      });
+
+      document.getElementById('btn-gallery').addEventListener('click', openGallery);
+      document.getElementById('btn-close-gallery').addEventListener('click', () => {
+        WeirdKit.sfx.tok();
+        closeGallery();
+      });
+      document.getElementById('gallery-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'gallery-backdrop') closeGallery();
+      });
+
+      document.querySelectorAll('#gallery-tabs .gal-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          WeirdKit.sfx.tok();
+          document.querySelectorAll('#gallery-tabs .gal-tab').forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          gallerySuit = tab.getAttribute('data-suit') || 'all';
+          renderGallery();
+        });
       });
 
       WeirdKit.mountMiniNav({
